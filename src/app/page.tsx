@@ -120,10 +120,10 @@ export default function EchoVaultDashboard() {
   }, [db, user]);
   const { data: userProfile, loading: profileLoading } = useDoc<any>(userProfileRef);
 
-  // Case-insensitive role check
+  // Role checks
   const isAdmin = userProfile?.role?.toLowerCase() === 'admin';
 
-  // Set default view for Admin
+  // Admin view effect
   useEffect(() => {
     if (isAdmin && currentView === 'dashboard') {
       setCurrentView('overview');
