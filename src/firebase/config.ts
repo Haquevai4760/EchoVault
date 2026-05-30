@@ -1,7 +1,10 @@
+
 'use client';
 
 /**
  * @fileOverview EchoVault Configuration.
+ * 
+ * Securely holds the vault's access parameters.
  */
 
 export const firebaseConfig = {

@@ -1,3 +1,4 @@
+
 "use client";
 
 import { useState, useEffect } from "react";
@@ -16,7 +17,6 @@ import {
   Loader2, 
   LogIn, 
   LogOut, 
-  Mail, 
   UserPlus, 
   Info, 
   ShieldCheck, 
@@ -25,11 +25,12 @@ import {
   Eye, 
   EyeOff, 
   ChevronLeft, 
-  Lock,
-  RefreshCw
+  RefreshCw,
+  Search,
+  Lock
 } from "lucide-react";
 import { useFirestore, useCollection, useDoc, useMemoFirebase, useUser, useAuth } from "@/firebase";
-import { collection, doc, setDoc, updateDoc, query, orderBy, limit, serverTimestamp } from "firebase/firestore";
+import { collection, doc, setDoc, updateDoc, query, orderBy, limit, serverTimestamp, getDoc } from "firebase/firestore";
 import { 
   GoogleAuthProvider, 
   signInWithPopup, 
@@ -74,12 +75,12 @@ export default function EchoVaultDashboard() {
   const [showPassword, setShowPassword] = useState(false);
   const [showConfirmPassword, setShowConfirmPassword] = useState(false);
 
-  // User Profile
+  // User Profile with loading state
   const userProfileRef = useMemoFirebase(() => {
     if (!db || !user) return null;
     return doc(db, "users", user.uid);
   }, [db, user]);
-  const { data: userProfile } = useDoc<any>(userProfileRef);
+  const { data: userProfile, loading: profileLoading } = useDoc<any>(userProfileRef);
 
   // Admin Data
   const allUsersQuery = useMemoFirebase(() => {
@@ -95,20 +96,28 @@ export default function EchoVaultDashboard() {
   }, [db, user]);
   const { data: items = [] } = useCollection<ArchiveItem>(archiveItemsQuery);
 
-  // User Sync
+  // User Sync - Robust logic to prevent role overwriting
   useEffect(() => {
-    if (user && db && !userProfile && !authLoading) {
-      const userRef = doc(db, "users", user.uid);
-      setDoc(userRef, {
-        uid: user.uid,
-        displayName: user.displayName || user.email?.split('@')[0],
-        email: user.email,
-        photoURL: user.photoURL || "",
-        role: "Archivist",
-        createdAt: new Date().toISOString()
-      }, { merge: true });
-    }
-  }, [user, db, userProfile, authLoading]);
+    const syncProfile = async () => {
+      if (user && db && !profileLoading && !authLoading) {
+        const userRef = doc(db, "users", user.uid);
+        const docSnap = await getDoc(userRef);
+        
+        if (!docSnap.exists()) {
+          // Only create if it doesn't exist
+          await setDoc(userRef, {
+            uid: user.uid,
+            displayName: user.displayName || user.email?.split('@')[0],
+            email: user.email,
+            photoURL: user.photoURL || "",
+            role: "Archivist",
+            createdAt: new Date().toISOString()
+          });
+        }
+      }
+    };
+    syncProfile();
+  }, [user, db, profileLoading, authLoading]);
 
   const handleGoogleLogin = async () => {
     if (!auth) return;
@@ -166,7 +175,7 @@ export default function EchoVaultDashboard() {
     setIsEmailLoading(true);
     try {
       await sendPasswordResetEmail(auth, email);
-      toast({ title: "Recovery Protocol Initiated", description: "Check your terminal for the reset link." });
+      toast({ title: "Recovery Protocol Initiated", description: "Check your email for the reset link." });
       setAuthMode("login");
     } catch (error: any) {
       toast({ variant: "destructive", title: "Protocol Failed", description: "Could not initiate recovery." });
@@ -253,14 +262,14 @@ export default function EchoVaultDashboard() {
     }
   };
 
-  if (authLoading) return <div className="h-screen w-full flex items-center justify-center bg-background"><Loader2 className="w-8 h-8 animate-spin text-primary" /></div>;
+  if (authLoading || profileLoading) return <div className="h-screen w-full flex items-center justify-center bg-background"><Loader2 className="w-8 h-8 animate-spin text-primary" /></div>;
 
   if (!user) {
     return (
       <div className="h-screen w-full flex flex-col items-center justify-center bg-background p-6">
         <div className="max-w-md w-full text-center space-y-8">
           <div className="flex flex-col items-center gap-4">
-            <div className="w-20 h-20 rounded-3xl bg-primary/10 flex items-center justify-center text-primary">
+            <div className="w-20 h-20 rounded-3xl bg-primary/10 flex items-center justify-center text-primary shadow-xl ring-1 ring-primary/20">
               <Database className="w-10 h-10" />
             </div>
             <h1 className="text-4xl font-headline font-bold tracking-tighter">EchoVault</h1>
@@ -356,9 +365,9 @@ export default function EchoVaultDashboard() {
             </div>
           )}
 
-          <div className="relative">
-            <div className="absolute inset-0 flex items-center"><span className="w-full border-t" /></div>
-            <div className="relative flex justify-center text-xs uppercase"><span className="bg-background px-2 text-muted-foreground">Verified Auth</span></div>
+          <div className="relative py-4">
+            <div className="absolute inset-0 flex items-center"><span className="w-full border-t border-muted" /></div>
+            <div className="relative flex justify-center text-xs uppercase"><span className="bg-background px-2 text-muted-foreground font-headline tracking-widest">Verified Auth</span></div>
           </div>
           <Button onClick={handleGoogleLogin} variant="outline" className="w-full gap-3 bg-white text-black hover:bg-white/90">
              <svg className="w-5 h-5" viewBox="0 0 24 24">
