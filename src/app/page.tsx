@@ -11,10 +11,10 @@ import { discoverContent } from "@/ai/flows/discover-content";
 import { extractContent } from "@/ai/flows/extract-content";
 import { useToast } from "@/hooks/use-toast";
 import { ScrollArea } from "@/components/ui/scroll-area";
-import { Database, Sparkles, Loader2, HardDrive, CheckCircle2, LogIn, LogOut, Mail, Lock, UserPlus, Info, ArrowRight, ShieldCheck, Users, LayoutDashboard, Search } from "lucide-react";
+import { Database, Sparkles, Loader2, HardDrive, CheckCircle2, LogIn, LogOut, Mail, Lock, UserPlus, Info, ArrowRight, ShieldCheck, Users, LayoutDashboard, Search, Eye, EyeOff, ChevronLeft } from "lucide-react";
 import { useFirestore, useCollection, useDoc, useMemoFirebase, useUser, useAuth } from "@/firebase";
 import { collection, doc, setDoc, updateDoc, query, orderBy, limit, serverTimestamp } from "firebase/firestore";
-import { GoogleAuthProvider, signInWithPopup, signOut, createUserWithEmailAndPassword, signInWithEmailAndPassword, updateProfile } from "firebase/auth";
+import { GoogleAuthProvider, signInWithPopup, signOut, createUserWithEmailAndPassword, signInWithEmailAndPassword, updateProfile, sendPasswordResetEmail } from "firebase/auth";
 import { errorEmitter } from "@/firebase/error-emitter";
 import { FirestorePermissionError } from "@/firebase/errors";
 import { cn } from "@/lib/utils";
@@ -36,14 +36,19 @@ export default function EchoVaultDashboard() {
   
   const [isSearching, setIsSearching] = useState(false);
   const [processingId, setProcessingId] = useState<string | null>(null);
-  const [isConnectingDrive, setIsConnectingDrive] = useState(false);
   const [currentView, setCurrentView] = useState<"dashboard" | "admin">("dashboard");
+  const [authMode, setAuthMode] = useState<"login" | "signup" | "forgot">("login");
 
   // Email Auth State
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
+  const [confirmPassword, setConfirmPassword] = useState("");
   const [displayName, setDisplayName] = useState("");
   const [isEmailLoading, setIsEmailLoading] = useState(false);
+  
+  // Password Visibility State
+  const [showPassword, setShowPassword] = useState(false);
+  const [showConfirmPassword, setShowConfirmPassword] = useState(false);
 
   // User Profile
   const { data: userProfile } = useDoc<any>(
@@ -93,6 +98,12 @@ export default function EchoVaultDashboard() {
   const handleEmailSignup = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!auth || !email || !password || !displayName) return;
+    
+    if (password !== confirmPassword) {
+      toast({ variant: "destructive", title: "Password Mismatch", description: "Passwords do not match." });
+      return;
+    }
+
     setIsEmailLoading(true);
     try {
       const userCredential = await createUserWithEmailAndPassword(auth, email, password);
@@ -113,6 +124,27 @@ export default function EchoVaultDashboard() {
       await signInWithEmailAndPassword(auth, email, password);
     } catch (error: any) {
       toast({ variant: "destructive", title: "Login Failed", description: error.message });
+    } finally {
+      setIsEmailLoading(false);
+    }
+  };
+
+  const handleResetPassword = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!auth || !email) return;
+    
+    if (password !== confirmPassword) {
+      toast({ variant: "destructive", title: "Password Mismatch", description: "Passwords do not match." });
+      return;
+    }
+
+    setIsEmailLoading(true);
+    try {
+      await sendPasswordResetEmail(auth, email);
+      toast({ title: "Reset Link Sent", description: "Check your email for password reset instructions." });
+      setAuthMode("login");
+    } catch (error: any) {
+      toast({ variant: "destructive", title: "Reset Failed", description: error.message });
     } finally {
       setIsEmailLoading(false);
     }
@@ -208,48 +240,114 @@ export default function EchoVaultDashboard() {
             <h1 className="text-4xl font-headline font-bold tracking-tighter">EchoVault</h1>
             <p className="text-muted-foreground font-body">Authentication required to access the digital vault.</p>
           </div>
-          <Tabs defaultValue="login" className="w-full">
-            <TabsList className="grid w-full grid-cols-2 mb-6">
-              <TabsTrigger value="login">Login</TabsTrigger>
-              <TabsTrigger value="signup">Sign Up</TabsTrigger>
-            </TabsList>
-            <TabsContent value="login">
-              <form onSubmit={handleEmailLogin} className="space-y-4 text-left">
+
+          {authMode !== "forgot" ? (
+            <Tabs defaultValue={authMode} onValueChange={(v) => setAuthMode(v as any)} className="w-full">
+              <TabsList className="grid w-full grid-cols-2 mb-6">
+                <TabsTrigger value="login">Login</TabsTrigger>
+                <TabsTrigger value="signup">Sign Up</TabsTrigger>
+              </TabsList>
+              
+              <TabsContent value="login">
+                <form onSubmit={handleEmailLogin} className="space-y-4 text-left">
+                  <div className="space-y-2">
+                    <Label htmlFor="email">Email</Label>
+                    <Input id="email" type="email" placeholder="name@example.com" value={email} onChange={(e) => setEmail(e.target.value)} required />
+                  </div>
+                  <div className="space-y-2">
+                    <div className="flex items-center justify-between">
+                      <Label htmlFor="password">Password</Label>
+                      <button type="button" onClick={() => setAuthMode("forgot")} className="text-xs text-primary hover:underline">Forgot password?</button>
+                    </div>
+                    <div className="relative">
+                      <Input id="password" type={showPassword ? "text" : "password"} placeholder="••••••••" value={password} onChange={(e) => setPassword(e.target.value)} required />
+                      <button type="button" onClick={() => setShowPassword(!showPassword)} className="absolute right-3 top-1/2 -translate-y-1/2 text-muted-foreground hover:text-primary transition-colors">
+                        {showPassword ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
+                      </button>
+                    </div>
+                  </div>
+                  <Button type="submit" className="w-full gap-2" disabled={isEmailLoading}>
+                    {isEmailLoading ? <Loader2 className="w-4 h-4 animate-spin" /> : <LogIn className="w-4 h-4" />}
+                    Sign In
+                  </Button>
+                </form>
+              </TabsContent>
+              
+              <TabsContent value="signup">
+                <form onSubmit={handleEmailSignup} className="space-y-4 text-left">
+                  <div className="space-y-2">
+                    <Label htmlFor="name">Full Name</Label>
+                    <Input id="name" placeholder="John Doe" value={displayName} onChange={(e) => setDisplayName(e.target.value)} required />
+                  </div>
+                  <div className="space-y-2">
+                    <Label htmlFor="signup-email">Email</Label>
+                    <Input id="signup-email" type="email" placeholder="name@example.com" value={email} onChange={(e) => setEmail(e.target.value)} required />
+                  </div>
+                  <div className="space-y-2">
+                    <Label htmlFor="signup-password">Password</Label>
+                    <div className="relative">
+                      <Input id="signup-password" type={showPassword ? "text" : "password"} placeholder="Min. 6 characters" value={password} onChange={(e) => setPassword(e.target.value)} required minLength={6} />
+                      <button type="button" onClick={() => setShowPassword(!showPassword)} className="absolute right-3 top-1/2 -translate-y-1/2 text-muted-foreground hover:text-primary transition-colors">
+                        {showPassword ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
+                      </button>
+                    </div>
+                  </div>
+                  <div className="space-y-2">
+                    <Label htmlFor="confirm-password">Confirm Password</Label>
+                    <div className="relative">
+                      <Input id="confirm-password" type={showConfirmPassword ? "text" : "password"} placeholder="Confirm your password" value={confirmPassword} onChange={(e) => setConfirmPassword(e.target.value)} required minLength={6} />
+                      <button type="button" onClick={() => setShowConfirmPassword(!showConfirmPassword)} className="absolute right-3 top-1/2 -translate-y-1/2 text-muted-foreground hover:text-primary transition-colors">
+                        {showConfirmPassword ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
+                      </button>
+                    </div>
+                  </div>
+                  <Button type="submit" className="w-full gap-2" disabled={isEmailLoading}>
+                    {isEmailLoading ? <Loader2 className="w-4 h-4 animate-spin" /> : <UserPlus className="w-4 h-4" />}
+                    Create Account
+                  </Button>
+                </form>
+              </TabsContent>
+            </Tabs>
+          ) : (
+            <div className="w-full space-y-6">
+              <div className="text-left space-y-2">
+                <Button variant="ghost" size="sm" onClick={() => setAuthMode("login")} className="pl-0 gap-1 text-muted-foreground hover:text-primary">
+                  <ChevronLeft className="w-4 h-4" /> Back to Login
+                </Button>
+                <h2 className="text-xl font-bold">Reset Password</h2>
+                <p className="text-sm text-muted-foreground">Enter your email and new password.</p>
+              </div>
+              <form onSubmit={handleResetPassword} className="space-y-4 text-left">
                 <div className="space-y-2">
-                  <Label htmlFor="email">Email</Label>
-                  <Input id="email" type="email" placeholder="name@example.com" value={email} onChange={(e) => setEmail(e.target.value)} required />
+                  <Label htmlFor="reset-email">Email</Label>
+                  <Input id="reset-email" type="email" placeholder="name@example.com" value={email} onChange={(e) => setEmail(e.target.value)} required />
                 </div>
                 <div className="space-y-2">
-                  <Label htmlFor="password">Password</Label>
-                  <Input id="password" type="password" placeholder="••••••••" value={password} onChange={(e) => setPassword(e.target.value)} required />
+                  <Label htmlFor="reset-password">New Password</Label>
+                  <div className="relative">
+                    <Input id="reset-password" type={showPassword ? "text" : "password"} placeholder="••••••••" value={password} onChange={(e) => setPassword(e.target.value)} required minLength={6} />
+                    <button type="button" onClick={() => setShowPassword(!showPassword)} className="absolute right-3 top-1/2 -translate-y-1/2 text-muted-foreground hover:text-primary transition-colors">
+                      {showPassword ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
+                    </button>
+                  </div>
+                </div>
+                <div className="space-y-2">
+                  <Label htmlFor="reset-confirm-password">Confirm New Password</Label>
+                  <div className="relative">
+                    <Input id="reset-confirm-password" type={showConfirmPassword ? "text" : "password"} placeholder="••••••••" value={confirmPassword} onChange={(e) => setConfirmPassword(e.target.value)} required minLength={6} />
+                    <button type="button" onClick={() => setShowConfirmPassword(!showConfirmPassword)} className="absolute right-3 top-1/2 -translate-y-1/2 text-muted-foreground hover:text-primary transition-colors">
+                      {showConfirmPassword ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
+                    </button>
+                  </div>
                 </div>
                 <Button type="submit" className="w-full gap-2" disabled={isEmailLoading}>
-                  {isEmailLoading ? <Loader2 className="w-4 h-4 animate-spin" /> : <LogIn className="w-4 h-4" />}
-                  Sign In
+                  {isEmailLoading ? <Loader2 className="w-4 h-4 animate-spin" /> : <Lock className="w-4 h-4" />}
+                  Set New Password
                 </Button>
               </form>
-            </TabsContent>
-            <TabsContent value="signup">
-              <form onSubmit={handleEmailSignup} className="space-y-4 text-left">
-                <div className="space-y-2">
-                  <Label htmlFor="name">Full Name</Label>
-                  <Input id="name" placeholder="John Doe" value={displayName} onChange={(e) => setDisplayName(e.target.value)} required />
-                </div>
-                <div className="space-y-2">
-                  <Label htmlFor="signup-email">Email</Label>
-                  <Input id="signup-email" type="email" placeholder="name@example.com" value={email} onChange={(e) => setEmail(e.target.value)} required />
-                </div>
-                <div className="space-y-2">
-                  <Label htmlFor="signup-password">Password</Label>
-                  <Input id="signup-password" type="password" placeholder="Min. 6 characters" value={password} onChange={(e) => setPassword(e.target.value)} required minLength={6} />
-                </div>
-                <Button type="submit" className="w-full gap-2" disabled={isEmailLoading}>
-                  {isEmailLoading ? <Loader2 className="w-4 h-4 animate-spin" /> : <UserPlus className="w-4 h-4" />}
-                  Create Account
-                </Button>
-              </form>
-            </TabsContent>
-          </Tabs>
+            </div>
+          )}
+
           <div className="relative">
             <div className="absolute inset-0 flex items-center"><span className="w-full border-t" /></div>
             <div className="relative flex justify-center text-xs uppercase"><span className="bg-background px-2 text-muted-foreground">Or</span></div>
