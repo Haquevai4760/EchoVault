@@ -82,11 +82,14 @@ export default function EchoVaultDashboard() {
   }, [db, user]);
   const { data: userProfile, loading: profileLoading } = useDoc<any>(userProfileRef);
 
+  // Case-insensitive role check
+  const isAdmin = userProfile?.role?.toLowerCase() === 'admin';
+
   // Admin Data
   const allUsersQuery = useMemoFirebase(() => {
-    if (!db || userProfile?.role !== 'Admin') return null;
+    if (!db || !isAdmin) return null;
     return query(collection(db, "users"), limit(100));
-  }, [db, userProfile]);
+  }, [db, isAdmin]);
   const { data: allUsers = [] } = useCollection<any>(allUsersQuery);
 
   // User Items
@@ -96,28 +99,28 @@ export default function EchoVaultDashboard() {
   }, [db, user]);
   const { data: items = [] } = useCollection<ArchiveItem>(archiveItemsQuery);
 
-  // User Sync - Robust logic to prevent role overwriting
+  // Profile Synchronization - strictly prevents overwriting existing data
   useEffect(() => {
     const syncProfile = async () => {
-      if (user && db && !profileLoading && !authLoading) {
+      if (user && db && !authLoading && userProfile === undefined && !profileLoading) {
         const userRef = doc(db, "users", user.uid);
         const docSnap = await getDoc(userRef);
         
         if (!docSnap.exists()) {
-          // Only create if it doesn't exist
-          await setDoc(userRef, {
+          const newProfile = {
             uid: user.uid,
-            displayName: user.displayName || user.email?.split('@')[0],
+            displayName: user.displayName || user.email?.split('@')[0] || "Operator",
             email: user.email,
             photoURL: user.photoURL || "",
             role: "Archivist",
             createdAt: new Date().toISOString()
-          });
+          };
+          await setDoc(userRef, newProfile);
         }
       }
     };
     syncProfile();
-  }, [user, db, profileLoading, authLoading]);
+  }, [user, db, userProfile, profileLoading, authLoading]);
 
   const handleGoogleLogin = async () => {
     if (!auth) return;
@@ -128,7 +131,7 @@ export default function EchoVaultDashboard() {
     } catch (error: any) {
       toast({ 
         variant: "destructive", 
-        title: "EchoVault Security Alert", 
+        title: "Security Alert", 
         description: error.message || "Failed to authenticate with provider." 
       });
     }
@@ -262,7 +265,7 @@ export default function EchoVaultDashboard() {
     }
   };
 
-  if (authLoading || profileLoading) return <div className="h-screen w-full flex items-center justify-center bg-background"><Loader2 className="w-8 h-8 animate-spin text-primary" /></div>;
+  if (authLoading || (user && profileLoading)) return <div className="h-screen w-full flex items-center justify-center bg-background"><Loader2 className="w-8 h-8 animate-spin text-primary" /></div>;
 
   if (!user) {
     return (
@@ -406,7 +409,7 @@ export default function EchoVaultDashboard() {
             <LayoutDashboard className="w-4 h-4" />
             Harvesting Console
           </Button>
-          {userProfile?.role === 'Admin' && (
+          {isAdmin && (
             <Button 
               variant="ghost" 
               className={cn("w-full justify-start gap-3 px-3 py-2 text-sm", currentView === 'admin' ? "bg-primary/10 text-primary" : "text-sidebar-foreground")}
@@ -526,7 +529,7 @@ export default function EchoVaultDashboard() {
                           </TableCell>
                           <TableCell className="text-xs text-muted-foreground">{u.email}</TableCell>
                           <TableCell>
-                            <Badge variant={u.role === 'Admin' ? 'default' : 'outline'} className="text-[10px]">
+                            <Badge variant={u.role?.toLowerCase() === 'admin' ? 'default' : 'outline'} className="text-[10px] capitalize">
                               {u.role}
                             </Badge>
                           </TableCell>
