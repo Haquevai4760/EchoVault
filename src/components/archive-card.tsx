@@ -1,10 +1,11 @@
+
 "use client";
 
 import { ArchiveItem } from "@/lib/types";
 import { Card, CardContent, CardFooter, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
-import { ExternalLink, Archive, FileText, Video, ImageIcon, FileAudio, Share2, ShieldCheck, ShieldAlert, Loader2 } from "lucide-react";
+import { ExternalLink, Archive, FileText, Video, ImageIcon, FileAudio, Share2, ShieldCheck, ShieldAlert, Loader2, Frame } from "lucide-react";
 import { cn } from "@/lib/utils";
 
 interface ArchiveCardProps {
@@ -20,6 +21,7 @@ export function ArchiveCard({ item, onArchive, isProcessing }: ArchiveCardProps)
       case 'image': return <ImageIcon className="w-4 h-4" />;
       case 'audio': return <FileAudio className="w-4 h-4" />;
       case 'post': return <Share2 className="w-4 h-4" />;
+      case 'poster': return <Frame className="w-4 h-4" />;
       default: return <FileText className="w-4 h-4" />;
     }
   };

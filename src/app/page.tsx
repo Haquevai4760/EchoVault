@@ -131,14 +131,14 @@ export default function EchoVaultDashboard() {
     }
   }, [isAdmin, currentView]);
 
-  // Admin Data - Real-time fetching
+  // Admin Data
   const allUsersQuery = useMemoFirebase(() => {
     if (!db || !isAdmin) return null;
     return query(collection(db, "users"), limit(100));
   }, [db, isAdmin]);
   const { data: allUsers = [] } = useCollection<any>(allUsersQuery);
 
-  // User Items - Real-time fetching
+  // User Items
   const archiveItemsQuery = useMemoFirebase(() => {
     if (!db || !user) return null;
     return query(collection(db, "users", user.uid, "archiveItems"), orderBy("publishedAt", "desc"), limit(50));
@@ -244,7 +244,7 @@ export default function EchoVaultDashboard() {
     if (!db || !user) return;
     setIsSearching(true);
     try {
-      const discoveryRes = await discoverContent({ query: searchQuery });
+      const discoveryRes = await discoverContent({ query: searchQuery, sourceNode: options.source });
       for (const discovered of discoveryRes.items) {
         const newId = `item-${Date.now()}-${Math.random().toString(36).substr(2, 5)}`;
         const newItem: ArchiveItem = {

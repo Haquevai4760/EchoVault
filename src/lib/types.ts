@@ -1,5 +1,5 @@
 
-export type ContentType = 'video' | 'audio' | 'image' | 'document' | 'post' | 'article';
+export type ContentType = 'video' | 'audio' | 'image' | 'document' | 'post' | 'article' | 'poster';
 
 export interface ArchiveItem {
   id: string;
