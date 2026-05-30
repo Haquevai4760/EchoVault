@@ -10,7 +10,7 @@ import { discoverContent } from "@/ai/flows/discover-content";
 import { extractContent } from "@/ai/flows/extract-content";
 import { useToast } from "@/hooks/use-toast";
 import { ScrollArea } from "@/components/ui/scroll-area";
-import { Database, Sparkles, Loader2, LogIn, LogOut, Mail, UserPlus, Info, ShieldCheck, Users, LayoutDashboard, Eye, EyeOff, ChevronLeft } from "lucide-react";
+import { Database, Sparkles, Loader2, LogIn, LogOut, Mail, UserPlus, Info, ShieldCheck, Users, LayoutDashboard, Eye, EyeOff, ChevronLeft, Lock } from "lucide-react";
 import { useFirestore, useCollection, useDoc, useMemoFirebase, useUser, useAuth } from "@/firebase";
 import { collection, doc, setDoc, updateDoc, query, orderBy, limit, serverTimestamp } from "firebase/firestore";
 import { GoogleAuthProvider, signInWithPopup, signOut, createUserWithEmailAndPassword, signInWithEmailAndPassword, updateProfile, sendPasswordResetEmail } from "firebase/auth";
