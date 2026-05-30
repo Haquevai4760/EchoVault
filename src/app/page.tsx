@@ -160,7 +160,13 @@ export default function EchoVaultDashboard() {
             role: "Archivist",
             createdAt: new Date().toISOString()
           };
-          await setDoc(userRef, newProfile);
+          setDoc(userRef, newProfile).catch(async (error) => {
+             errorEmitter.emit('permission-error', new FirestorePermissionError({
+                path: userRef.path,
+                operation: 'create',
+                requestResourceData: newProfile,
+              }));
+          });
         }
       }
     };
@@ -303,6 +309,12 @@ export default function EchoVaultDashboard() {
         categories: tagsRes.categories,
         archiveStatus: 'archived',
         updatedAt: serverTimestamp()
+      }).catch(async (error) => {
+        errorEmitter.emit('permission-error', new FirestorePermissionError({
+          path: itemRef.path,
+          operation: 'update',
+          requestResourceData: { summary: summaryRes.summary },
+        }));
       });
       toast({ title: "Asset Secured", description: "Content locked in secure vault." });
     } catch (error) {
