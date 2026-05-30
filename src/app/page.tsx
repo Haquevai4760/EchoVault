@@ -37,7 +37,18 @@ import {
   Search,
   CheckCircle2,
   AlertCircle,
-  Clock
+  Clock,
+  FileText,
+  FileJson,
+  BookOpen,
+  Link2,
+  Cpu,
+  Video,
+  History,
+  TrendingUp,
+  Download,
+  Terminal,
+  Layers
 } from "lucide-react";
 import { useFirestore, useCollection, useDoc, useMemoFirebase, useUser, useAuth } from "@/firebase";
 import { collection, doc, setDoc, updateDoc, query, orderBy, limit, serverTimestamp, getDoc } from "firebase/firestore";
@@ -75,7 +86,10 @@ import {
   AlertDialogTitle,
 } from "@/components/ui/alert-dialog";
 
-type AdminView = 'overview' | 'users' | 'logs' | 'plans' | 'payments' | 'analytics' | 'settings' | 'announce';
+type VaultView = 
+  | 'dashboard' 
+  | 'overview' | 'users' | 'logs' | 'plans' | 'payments' | 'analytics' | 'settings' | 'announce'
+  | 'subscription' | 'reports' | 'data' | 'guidelines' | 'integration' | 'research' | 'summary' | 'veo';
 
 export default function EchoVaultDashboard() {
   const { user, loading: authLoading } = useUser();
@@ -85,7 +99,7 @@ export default function EchoVaultDashboard() {
   
   const [isSearching, setIsSearching] = useState(false);
   const [processingId, setProcessingId] = useState<string | null>(null);
-  const [currentView, setCurrentView] = useState<"dashboard" | AdminView>("dashboard");
+  const [currentView, setCurrentView] = useState<VaultView>("dashboard");
   const [authMode, setAuthMode] = useState<"login" | "signup" | "forgot">("login");
   const [isLogoutDialogOpen, setIsLogoutDialogOpen] = useState(false);
 
@@ -434,21 +448,101 @@ export default function EchoVaultDashboard() {
         
         <ScrollArea className="flex-grow px-4">
           <div className="space-y-6">
-            {!isAdmin && (
+            {!isAdmin ? (
               <div>
                 <p className="px-3 mb-2 text-[10px] font-bold text-muted-foreground uppercase tracking-widest">Main Operations</p>
-                <Button 
-                  variant="ghost" 
-                  className={cn("w-full justify-start gap-3 px-3 py-2 text-sm", currentView === 'dashboard' ? "bg-primary/10 text-primary" : "text-sidebar-foreground")}
-                  onClick={() => setCurrentView("dashboard")}
-                >
-                  <LayoutDashboard className="w-4 h-4" />
-                  Harvesting Console
-                </Button>
+                <div className="space-y-1">
+                  <Button 
+                    variant="ghost" 
+                    className={cn("w-full justify-start gap-3 px-3 py-2 text-sm", currentView === 'dashboard' ? "bg-primary/10 text-primary" : "text-sidebar-foreground")}
+                    onClick={() => setCurrentView("dashboard")}
+                  >
+                    <LayoutDashboard className="w-4 h-4" />
+                    Harvesting Console
+                  </Button>
+                  <Button 
+                    variant="ghost" 
+                    className={cn("w-full justify-start gap-3 px-3 py-2 text-sm", currentView === 'subscription' ? "bg-primary/10 text-primary" : "text-sidebar-foreground")}
+                    onClick={() => setCurrentView("subscription")}
+                  >
+                    <CreditCard className="w-4 h-4" />
+                    Subscription
+                  </Button>
+                  <Button 
+                    variant="ghost" 
+                    className={cn("w-full justify-start gap-3 px-3 py-2 text-sm", currentView === 'analytics' ? "bg-primary/10 text-primary" : "text-sidebar-foreground")}
+                    onClick={() => setCurrentView("analytics")}
+                  >
+                    <BarChart3 className="w-4 h-4" />
+                    Analytics
+                  </Button>
+                  <Button 
+                    variant="ghost" 
+                    className={cn("w-full justify-start gap-3 px-3 py-2 text-sm", currentView === 'reports' ? "bg-primary/10 text-primary" : "text-sidebar-foreground")}
+                    onClick={() => setCurrentView("reports")}
+                  >
+                    <FileText className="w-4 h-4" />
+                    Reports
+                  </Button>
+                  <Button 
+                    variant="ghost" 
+                    className={cn("w-full justify-start gap-3 px-3 py-2 text-sm", currentView === 'data' ? "bg-primary/10 text-primary" : "text-sidebar-foreground")}
+                    onClick={() => setCurrentView("data")}
+                  >
+                    <FileJson className="w-4 h-4" />
+                    Data
+                  </Button>
+                  <Button 
+                    variant="ghost" 
+                    className={cn("w-full justify-start gap-3 px-3 py-2 text-sm", currentView === 'guidelines' ? "bg-primary/10 text-primary" : "text-sidebar-foreground")}
+                    onClick={() => setCurrentView("guidelines")}
+                  >
+                    <BookOpen className="w-4 h-4" />
+                    Guidelines
+                  </Button>
+                  <Button 
+                    variant="ghost" 
+                    className={cn("w-full justify-start gap-3 px-3 py-2 text-sm", currentView === 'integration' ? "bg-primary/10 text-primary" : "text-sidebar-foreground")}
+                    onClick={() => setCurrentView("integration")}
+                  >
+                    <Link2 className="w-4 h-4" />
+                    Integration
+                  </Button>
+                  <Button 
+                    variant="ghost" 
+                    className={cn("w-full justify-start gap-3 px-3 py-2 text-sm", currentView === 'research' ? "bg-primary/10 text-primary" : "text-sidebar-foreground")}
+                    onClick={() => setCurrentView("research")}
+                  >
+                    <Cpu className="w-4 h-4" />
+                    Research
+                  </Button>
+                  <Button 
+                    variant="ghost" 
+                    className={cn("w-full justify-start gap-3 px-3 py-2 text-sm", currentView === 'summary' ? "bg-primary/10 text-primary" : "text-sidebar-foreground")}
+                    onClick={() => setCurrentView("summary")}
+                  >
+                    <History className="w-4 h-4" />
+                    Summary
+                  </Button>
+                  <Button 
+                    variant="ghost" 
+                    className={cn("w-full justify-start gap-3 px-3 py-2 text-sm", currentView === 'veo' ? "bg-primary/10 text-primary" : "text-sidebar-foreground")}
+                    onClick={() => setCurrentView("veo")}
+                  >
+                    <Video className="w-4 h-4" />
+                    Veo AI
+                  </Button>
+                  <Button 
+                    variant="ghost" 
+                    className={cn("w-full justify-start gap-3 px-3 py-2 text-sm", currentView === 'settings' ? "bg-primary/10 text-primary" : "text-sidebar-foreground")}
+                    onClick={() => setCurrentView("settings")}
+                  >
+                    <Settings className="w-4 h-4" />
+                    Settings
+                  </Button>
+                </div>
               </div>
-            )}
-
-            {isAdmin && (
+            ) : (
               <div>
                 <p className="px-3 mb-2 text-[10px] font-bold text-muted-foreground uppercase tracking-widest">Network Admin</p>
                 <div className="space-y-1">
@@ -605,7 +699,235 @@ export default function EchoVaultDashboard() {
               </>
             )}
 
-            {currentView === 'overview' && (
+            {currentView === 'subscription' && (
+              <div className="space-y-6">
+                <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
+                  <Card className="border-primary/20">
+                    <CardHeader>
+                      <CardTitle>Light Shard</CardTitle>
+                      <CardDescription>Perfect for individual archivists.</CardDescription>
+                    </CardHeader>
+                    <CardContent className="space-y-4">
+                      <p className="text-3xl font-bold">$9/mo</p>
+                      <ul className="text-sm text-muted-foreground space-y-2">
+                        <li>• 50 AI Harvesting Cycles</li>
+                        <li>• Basic Metadata Extraction</li>
+                        <li>• 1GB Secured Storage</li>
+                      </ul>
+                      <Button className="w-full">Initiate Protocol</Button>
+                    </CardContent>
+                  </Card>
+                  <Card className="border-primary ring-2 ring-primary/20">
+                    <CardHeader>
+                      <CardTitle className="text-primary flex items-center gap-2">
+                        Pro Node <Sparkles className="w-4 h-4" />
+                      </CardTitle>
+                      <CardDescription>For power-operators and researchers.</CardDescription>
+                    </CardHeader>
+                    <CardContent className="space-y-4">
+                      <p className="text-3xl font-bold">$29/mo</p>
+                      <ul className="text-sm text-muted-foreground space-y-2">
+                        <li>• 500 AI Harvesting Cycles</li>
+                        <li>• Advanced AI Summarization</li>
+                        <li>• 10GB Secured Storage</li>
+                      </ul>
+                      <Button className="w-full bg-primary text-primary-foreground">Initiate Protocol</Button>
+                    </CardContent>
+                  </Card>
+                  <Card className="border-primary/20">
+                    <CardHeader>
+                      <CardTitle>Nexus</CardTitle>
+                      <CardDescription>Custom enterprise solutions.</CardDescription>
+                    </CardHeader>
+                    <CardContent className="space-y-4">
+                      <p className="text-3xl font-bold">Custom</p>
+                      <ul className="text-sm text-muted-foreground space-y-2">
+                        <li>• Unlimited Cycles</li>
+                        <li>• Priority API Access</li>
+                        <li>• Dedicated Vault Core</li>
+                      </ul>
+                      <Button variant="outline" className="w-full">Contact Command</Button>
+                    </CardContent>
+                  </Card>
+                </div>
+              </div>
+            )}
+
+            {currentView === 'analytics' && (
+              <div className="space-y-6">
+                <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+                  <Card>
+                    <CardHeader>
+                      <CardTitle className="text-sm flex items-center gap-2">
+                        <TrendingUp className="w-4 h-4 text-primary" /> Harvesting Trends
+                      </CardTitle>
+                    </CardHeader>
+                    <CardContent className="h-48 flex items-end gap-2">
+                      {[40, 65, 45, 90, 55, 75, 85].map((h, i) => (
+                        <div key={i} className="flex-grow bg-primary/20 rounded-t-sm" style={{ height: `${h}%` }} />
+                      ))}
+                    </CardContent>
+                  </Card>
+                  <Card>
+                    <CardHeader>
+                      <CardTitle className="text-sm flex items-center gap-2">
+                        <Database className="w-4 h-4 text-primary" /> Content Distribution
+                      </CardTitle>
+                    </CardHeader>
+                    <CardContent className="space-y-4">
+                      <div className="space-y-1">
+                        <div className="flex justify-between text-[10px] uppercase"><span>Articles</span><span>45%</span></div>
+                        <Progress value={45} className="h-1" />
+                      </div>
+                      <div className="space-y-1">
+                        <div className="flex justify-between text-[10px] uppercase"><span>Video Transcripts</span><span>30%</span></div>
+                        <Progress value={30} className="h-1" />
+                      </div>
+                      <div className="space-y-1">
+                        <div className="flex justify-between text-[10px] uppercase"><span>Social Posts</span><span>25%</span></div>
+                        <Progress value={25} className="h-1" />
+                      </div>
+                    </CardContent>
+                  </Card>
+                </div>
+              </div>
+            )}
+
+            {currentView === 'reports' && (
+              <div className="space-y-4">
+                {[1, 2, 3].map(i => (
+                  <Card key={i} className="flex items-center p-4 gap-4">
+                    <div className="w-10 h-10 bg-primary/10 rounded-lg flex items-center justify-center text-primary">
+                      <FileText className="w-5 h-5" />
+                    </div>
+                    <div className="flex-grow">
+                      <p className="text-sm font-bold">Harvesting Report #EV-00{i}</p>
+                      <p className="text-xs text-muted-foreground">Generated on {new Date().toLocaleDateString()}</p>
+                    </div>
+                    <Button variant="ghost" size="sm" className="gap-2">
+                      <Download className="w-4 h-4" /> Download
+                    </Button>
+                  </Card>
+                ))}
+              </div>
+            )}
+
+            {currentView === 'data' && (
+              <Card>
+                <CardHeader>
+                  <CardTitle>Vault Data Shards</CardTitle>
+                  <CardDescription>Raw data extracts available for processing.</CardDescription>
+                </CardHeader>
+                <CardContent>
+                  <Table>
+                    <TableHeader>
+                      <TableRow>
+                        <TableHead>Shard ID</TableHead>
+                        <TableHead>Source</TableHead>
+                        <TableHead>Type</TableHead>
+                        <TableHead className="text-right">Action</TableHead>
+                      </TableRow>
+                    </TableHeader>
+                    <TableBody>
+                      {items.slice(0, 5).map(item => (
+                        <TableRow key={item.id}>
+                          <TableCell className="font-mono text-[10px]">{item.id}</TableCell>
+                          <TableCell className="text-xs">{item.source}</TableCell>
+                          <TableCell><Badge variant="outline" className="text-[9px]">{item.contentType}</Badge></TableCell>
+                          <TableCell className="text-right">
+                            <Button variant="ghost" size="sm" className="h-7 px-2"><Terminal className="w-3 h-3" /></Button>
+                          </TableCell>
+                        </TableRow>
+                      ))}
+                    </TableBody>
+                  </Table>
+                </CardContent>
+              </Card>
+            )}
+
+            {currentView === 'guidelines' && (
+              <Card>
+                <CardHeader>
+                  <CardTitle>Protocol Guidelines</CardTitle>
+                  <CardDescription>Standard operating procedures for digital archival.</CardDescription>
+                </CardHeader>
+                <CardContent className="prose prose-sm prose-invert">
+                  <h4 className="text-sm font-bold mb-2">1. Harvesting Ethics</h4>
+                  <p className="text-xs text-muted-foreground mb-4">Only public data shards are to be harvested. Respect all restricted node markers and permission blocks.</p>
+                  <h4 className="text-sm font-bold mb-2">2. Data Integrity</h4>
+                  <p className="text-xs text-muted-foreground">Always verify source authenticity before initiating AI summarization protocols.</p>
+                </CardContent>
+              </Card>
+            )}
+
+            {currentView === 'integration' && (
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+                <Card>
+                  <CardHeader>
+                    <CardTitle>Google Drive</CardTitle>
+                    <CardDescription>Sync secured assets to your cloud storage.</CardDescription>
+                  </CardHeader>
+                  <CardContent>
+                    <Button className="w-full gap-2 bg-[#4285F4] hover:bg-[#4285F4]/90">
+                      <Link2 className="w-4 h-4" /> Connect Drive
+                    </Button>
+                  </CardContent>
+                </Card>
+                <Card>
+                  <CardHeader>
+                    <CardTitle>Nexus API</CardTitle>
+                    <CardDescription>Connect EchoVault to your local systems.</CardDescription>
+                  </CardHeader>
+                  <CardContent>
+                    <div className="bg-muted p-3 rounded-lg font-mono text-[10px] mb-4 overflow-hidden truncate">
+                      X-API-KEY: EV_88325...XXXX
+                    </div>
+                    <Button variant="outline" className="w-full">Regenerate Key</Button>
+                  </CardContent>
+                </Card>
+              </div>
+            )}
+
+            {currentView === 'research' && (
+              <div className="py-24 border border-dashed border-primary/20 rounded-3xl bg-primary/5 text-center">
+                <Cpu className="w-12 h-12 text-primary/20 mx-auto mb-4" />
+                <p className="text-muted-foreground font-headline">Research Module Offline. Upgrade to Pro Node to unlock AI Market Intelligence.</p>
+                <Button variant="outline" className="mt-4" onClick={() => setCurrentView('subscription')}>View Plans</Button>
+              </div>
+            )}
+
+            {currentView === 'summary' && (
+              <div className="space-y-4">
+                <div className="flex items-center justify-between mb-4">
+                  <h3 className="font-headline font-bold">Recent Summarizations</h3>
+                </div>
+                {items.filter(i => i.archiveStatus === 'archived').map(item => (
+                  <Card key={item.id} className="p-4 bg-muted/20">
+                    <p className="text-xs font-bold mb-1">{item.title}</p>
+                    <p className="text-[10px] text-muted-foreground line-clamp-2">{item.summary}</p>
+                  </Card>
+                ))}
+              </div>
+            )}
+
+            {currentView === 'veo' && (
+              <Card>
+                <CardHeader>
+                  <CardTitle className="flex items-center gap-2">
+                    <Video className="w-5 h-5 text-primary" /> Veo AI Studio
+                  </CardTitle>
+                  <CardDescription>Generate visualization of data shards (Coming Soon).</CardDescription>
+                </CardHeader>
+                <CardContent className="h-64 flex items-center justify-center border-2 border-dashed border-primary/10 rounded-lg">
+                  <div className="text-center">
+                    <Loader2 className="w-10 h-10 text-primary/20 mx-auto mb-2 animate-spin" />
+                    <p className="text-xs text-muted-foreground font-headline uppercase tracking-widest">Compiling Veo-3 Engine...</p>
+                  </div>
+                </CardContent>
+              </Card>
+            )}
+
+            {currentView === 'overview' && isAdmin && (
               <div className="grid grid-cols-1 md:grid-cols-4 gap-6">
                 <Card className="bg-primary/5 border-primary/10">
                   <CardHeader className="p-4">
@@ -650,7 +972,7 @@ export default function EchoVaultDashboard() {
               </div>
             )}
 
-            {currentView === 'users' && (
+            {currentView === 'users' && isAdmin && (
               <Card>
                 <CardHeader className="flex flex-row items-center justify-between">
                   <div>
@@ -703,7 +1025,7 @@ export default function EchoVaultDashboard() {
               </Card>
             )}
 
-            {currentView === 'logs' && (
+            {currentView === 'logs' && isAdmin && (
               <div className="space-y-4">
                 {[1,2,3,4,5].map(i => (
                   <div key={i} className="flex gap-4 p-4 rounded-lg bg-muted/30 border border-primary/5">
@@ -720,7 +1042,7 @@ export default function EchoVaultDashboard() {
               </div>
             )}
 
-            {currentView === 'plans' && (
+            {currentView === 'plans' && isAdmin && (
               <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
                 <Card>
                   <CardHeader>
@@ -767,7 +1089,7 @@ export default function EchoVaultDashboard() {
               </div>
             )}
 
-            {currentView === 'payments' && (
+            {currentView === 'payments' && isAdmin && (
               <Card>
                 <CardHeader>
                   <CardTitle>Vault Transactions</CardTitle>
@@ -800,41 +1122,7 @@ export default function EchoVaultDashboard() {
               </Card>
             )}
 
-            {currentView === 'analytics' && (
-              <div className="space-y-8">
-                <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-                  <Card>
-                    <CardHeader><CardTitle className="text-sm">Harvesting Velocity</CardTitle></CardHeader>
-                    <CardContent className="h-48 flex items-end gap-2">
-                      {[40, 60, 30, 80, 50, 90, 70].map((h, i) => (
-                        <div key={i} className="flex-grow bg-primary/20 rounded-t-sm relative group" style={{ height: `${h}%` }}>
-                          <div className="absolute inset-0 bg-primary opacity-0 group-hover:opacity-100 transition-opacity" />
-                        </div>
-                      ))}
-                    </CardContent>
-                  </Card>
-                  <Card>
-                    <CardHeader><CardTitle className="text-sm">Sentiment Distribution</CardTitle></CardHeader>
-                    <CardContent className="space-y-4">
-                      <div className="space-y-1">
-                        <div className="flex justify-between text-[10px] uppercase"><span className="text-green-500">Positive</span><span>65%</span></div>
-                        <Progress value={65} className="h-1 bg-green-500/10 shadow-none [&>div]:bg-green-500" />
-                      </div>
-                      <div className="space-y-1">
-                        <div className="flex justify-between text-[10px] uppercase"><span className="text-muted-foreground">Neutral</span><span>20%</span></div>
-                        <Progress value={20} className="h-1" />
-                      </div>
-                      <div className="space-y-1">
-                        <div className="flex justify-between text-[10px] uppercase"><span className="text-red-500">Negative</span><span>15%</span></div>
-                        <Progress value={15} className="h-1 bg-red-500/10 shadow-none [&>div]:bg-red-500" />
-                      </div>
-                    </CardContent>
-                  </Card>
-                </div>
-              </div>
-            )}
-
-            {currentView === 'announce' && (
+            {currentView === 'announce' && isAdmin && (
               <Card className="max-w-2xl">
                 <CardHeader>
                   <CardTitle>Broadcast Relay</CardTitle>
@@ -858,35 +1146,47 @@ export default function EchoVaultDashboard() {
             )}
 
             {currentView === 'settings' && (
-              <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
                 <Card>
-                  <CardHeader><CardTitle className="text-sm">General Protocol</CardTitle></CardHeader>
+                  <CardHeader>
+                    <CardTitle>Operator Profile</CardTitle>
+                    <CardDescription>Manage your identity within the vault.</CardDescription>
+                  </CardHeader>
+                  <CardContent className="space-y-4">
+                    <div className="flex items-center gap-4 p-4 bg-muted/20 rounded-lg">
+                      <Avatar className="h-16 w-16">
+                        <AvatarImage src={user.photoURL || ""} />
+                        <AvatarFallback>{(user.displayName || user.email)?.[0]?.toUpperCase()}</AvatarFallback>
+                      </Avatar>
+                      <div className="flex-grow">
+                        <p className="text-sm font-bold">{user.displayName || "Operator"}</p>
+                        <p className="text-xs text-muted-foreground">{user.email}</p>
+                      </div>
+                      <Button variant="outline" size="sm">Update</Button>
+                    </div>
+                  </CardContent>
+                </Card>
+                <Card>
+                  <CardHeader>
+                    <CardTitle>Security Matrix</CardTitle>
+                    <CardDescription>Adjust vault access levels.</CardDescription>
+                  </CardHeader>
                   <CardContent className="space-y-4">
                     <div className="flex items-center justify-between">
-                      <Label className="text-xs">Auto-Harvesting</Label>
+                      <Label className="text-xs">Two-Factor Authentication</Label>
                       <Badge variant="outline" className="text-green-500">Active</Badge>
                     </div>
-                    <div className="flex items-center justify-between">
-                      <Label className="text-xs">Public Crawl</Label>
-                      <Badge variant="outline">Manual</Badge>
-                    </div>
+                    <Button variant="outline" className="w-full text-xs">Reset Access Code</Button>
                   </CardContent>
                 </Card>
-                <Card>
-                  <CardHeader><CardTitle className="text-sm">Security Matrix</CardTitle></CardHeader>
-                  <CardContent className="space-y-4">
-                    <div className="flex items-center justify-between">
-                      <Label className="text-xs">2FA Requirements</Label>
-                      <Badge variant="outline" className="text-primary">Enforced</Badge>
-                    </div>
-                  </CardContent>
-                </Card>
-                <Card className="border-destructive/20 bg-destructive/5">
-                  <CardHeader><CardTitle className="text-sm text-destructive">Nuclear Option</CardTitle></CardHeader>
-                  <CardContent>
-                    <Button variant="destructive" size="sm" className="w-full text-[10px] uppercase">Wipe Shard Cache</Button>
-                  </CardContent>
-                </Card>
+                {isAdmin && (
+                  <Card className="border-destructive/20 bg-destructive/5 md:col-span-2">
+                    <CardHeader><CardTitle className="text-sm text-destructive">Nuclear Option</CardTitle></CardHeader>
+                    <CardContent>
+                      <Button variant="destructive" size="sm" className="w-full text-[10px] uppercase">Wipe Shard Cache</Button>
+                    </CardContent>
+                  </Card>
+                )}
               </div>
             )}
           </div>
