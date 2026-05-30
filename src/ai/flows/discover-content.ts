@@ -44,7 +44,7 @@ const prompt = ai.definePrompt({
 User Query: "{{{query}}}"
 Selected Source Node: "{{{sourceNode}}}"
 
-The user wants to collect various media types including audio, video, text, pictures, and posters. 
+The user wants to collect various media types including অডিও (audio), ভিডিও (video), টেক্সট (text), পিকচার (picture), and পোস্টার (poster). 
 If the query mentions specific formats (like "audio" or "video"), prioritize those. 
 
 Generate 5-8 items that represent real-world content. For example:

@@ -256,7 +256,7 @@ export default function EchoVaultDashboard() {
           publishedAt: discovered.publishedAt,
           author: discovered.author,
           summary: "",
-          tags: ["discovered", options.source.toLowerCase().replace(' ', '-')],
+          tags: ["indexed", options.source.toLowerCase().replace(' ', '-')],
           archiveStatus: "pending",
           permissionGranted: true,
         };
@@ -269,9 +269,9 @@ export default function EchoVaultDashboard() {
           }));
         });
       }
-      toast({ title: "Harvesting Complete", description: `Assets identified from ${options.source}.` });
+      toast({ title: "Indexing Complete", description: `Assets identified from ${options.source}.` });
     } catch (error) {
-      toast({ variant: "destructive", title: "Crawl Interrupted", description: "Could not access global sources." });
+      toast({ variant: "destructive", title: "Collection Interrupted", description: "Could not access global sources." });
     } finally {
       setIsSearching(false);
     }
@@ -458,7 +458,7 @@ export default function EchoVaultDashboard() {
                     onClick={() => setCurrentView("dashboard")}
                   >
                     <LayoutDashboard className="w-4 h-4" />
-                    Harvesting Console
+                    Archive Discovery
                   </Button>
                   <Button 
                     variant="ghost" 
@@ -639,12 +639,12 @@ export default function EchoVaultDashboard() {
       <main className="flex-grow flex flex-col h-full relative">
         <header className="h-16 border-b flex items-center justify-between px-8 bg-background/50 backdrop-blur-md sticky top-0 z-10">
           <h2 className="font-headline font-semibold text-lg capitalize">
-            {currentView === 'dashboard' ? 'Digital Harvesting Cycle' : currentView.replace('-', ' ')}
+            {currentView === 'dashboard' ? 'Archive Collection Cycle' : currentView.replace('-', ' ')}
           </h2>
           <div className="flex items-center gap-4">
              <div className="flex items-center gap-2 text-xs text-muted-foreground bg-muted/50 px-3 py-1.5 rounded-full border border-primary/20">
                 <Loader2 className={cn("w-3 h-3 text-primary", isSearching || processingId ? "animate-spin" : "")} />
-                Vault Status: {isSearching ? "Crawling..." : processingId ? "Securing Asset..." : "Online"}
+                Vault Status: {isSearching ? "Indexing..." : processingId ? "Securing Asset..." : "Online"}
             </div>
           </div>
         </header>
@@ -680,8 +680,8 @@ export default function EchoVaultDashboard() {
 
                 <section className="space-y-6">
                   <div>
-                    <h3 className="text-xl font-headline font-bold">Discovery Stream</h3>
-                    <p className="text-sm text-muted-foreground">Unsecured shards identified for potential harvesting.</p>
+                    <h3 className="text-xl font-headline font-bold">Archive Queue</h3>
+                    <p className="text-sm text-muted-foreground">Unsecured shards identified for potential collection.</p>
                   </div>
                   {items.length > 0 ? (
                     <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
@@ -692,7 +692,7 @@ export default function EchoVaultDashboard() {
                   ) : (
                     <div className="py-24 border border-dashed border-primary/20 rounded-3xl bg-primary/5 text-center">
                       <Sparkles className="w-12 h-12 text-primary/20 mx-auto mb-4" />
-                      <p className="text-muted-foreground font-headline">No shards detected. Start a harvesting cycle.</p>
+                      <p className="text-muted-foreground font-headline">No shards detected. Start a collection cycle.</p>
                     </div>
                   )}
                 </section>
@@ -710,7 +710,7 @@ export default function EchoVaultDashboard() {
                     <CardContent className="space-y-4">
                       <p className="text-3xl font-bold">$9/mo</p>
                       <ul className="text-sm text-muted-foreground space-y-2">
-                        <li>• 50 AI Harvesting Cycles</li>
+                        <li>• 50 AI Collection Cycles</li>
                         <li>• Basic Metadata Extraction</li>
                         <li>• 1GB Secured Storage</li>
                       </ul>
@@ -727,7 +727,7 @@ export default function EchoVaultDashboard() {
                     <CardContent className="space-y-4">
                       <p className="text-3xl font-bold">$29/mo</p>
                       <ul className="text-sm text-muted-foreground space-y-2">
-                        <li>• 500 AI Harvesting Cycles</li>
+                        <li>• 500 AI Collection Cycles</li>
                         <li>• Advanced AI Summarization</li>
                         <li>• 10GB Secured Storage</li>
                       </ul>
@@ -759,7 +759,7 @@ export default function EchoVaultDashboard() {
                   <Card>
                     <CardHeader>
                       <CardTitle className="text-sm flex items-center gap-2">
-                        <TrendingUp className="w-4 h-4 text-primary" /> Harvesting Trends
+                        <TrendingUp className="w-4 h-4 text-primary" /> Collection Trends
                       </CardTitle>
                     </CardHeader>
                     <CardContent className="h-48 flex items-end gap-2">
@@ -801,7 +801,7 @@ export default function EchoVaultDashboard() {
                       <FileText className="w-5 h-5" />
                     </div>
                     <div className="flex-grow">
-                      <p className="text-sm font-bold">Harvesting Report #EV-00{i}</p>
+                      <p className="text-sm font-bold">Archival Report #EV-00{i}</p>
                       <p className="text-xs text-muted-foreground">Generated on {new Date().toLocaleDateString()}</p>
                     </div>
                     <Button variant="ghost" size="sm" className="gap-2">
@@ -852,8 +852,8 @@ export default function EchoVaultDashboard() {
                   <CardDescription>Standard operating procedures for digital archival.</CardDescription>
                 </CardHeader>
                 <CardContent className="prose prose-sm prose-invert">
-                  <h4 className="text-sm font-bold mb-2">1. Harvesting Ethics</h4>
-                  <p className="text-xs text-muted-foreground mb-4">Only public data shards are to be harvested. Respect all restricted node markers and permission blocks.</p>
+                  <h4 className="text-sm font-bold mb-2">1. Collection Ethics</h4>
+                  <p className="text-xs text-muted-foreground mb-4">Only public data shards are to be collected. Respect all restricted node markers and permission blocks.</p>
                   <h4 className="text-sm font-bold mb-2">2. Data Integrity</h4>
                   <p className="text-xs text-muted-foreground">Always verify source authenticity before initiating AI summarization protocols.</p>
                 </CardContent>
@@ -1033,7 +1033,7 @@ export default function EchoVaultDashboard() {
                       <Database className="w-4 h-4 text-primary" />
                     </div>
                     <div className="flex-grow space-y-1">
-                      <p className="text-sm font-headline">Node <strong>#88{i}</strong> initiated harvesting cycle on "Renewable Energy"</p>
+                      <p className="text-sm font-headline">Node <strong>#88{i}</strong> initiated collection cycle on "Renewable Energy"</p>
                       <p className="text-[10px] text-muted-foreground">02:4{i} PM • Global Relay #04</p>
                     </div>
                     <Badge variant="outline" className="h-5 text-[9px] uppercase">Verified</Badge>

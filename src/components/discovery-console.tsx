@@ -33,7 +33,7 @@ export function DiscoveryConsole({ onDiscover, isSearching }: DiscoveryConsolePr
   };
 
   const sources = ["Public Web", "News Archives", "Social Shards", "Academic Nodes"];
-  const filters = ["All Content", "Articles Only", "Video Transcripts", "Data Reports"];
+  const filters = ["All Content", "Video", "Audio", "Image", "Poster", "Article", "Document"];
 
   return (
     <Card className="bg-card/50 border-primary/20 shadow-2xl overflow-hidden relative">
@@ -41,10 +41,10 @@ export function DiscoveryConsole({ onDiscover, isSearching }: DiscoveryConsolePr
       <CardHeader className="pb-4">
         <div className="flex items-center gap-2 mb-2">
           <Database className="w-5 h-5 text-primary" />
-          <CardTitle className="font-headline tracking-tight text-xl">Discovery Console</CardTitle>
+          <CardTitle className="font-headline tracking-tight text-xl">Archive Discovery</CardTitle>
         </div>
         <CardDescription className="text-muted-foreground/80 font-body">
-          Define target entities, keywords, or topics to begin the digital harvesting process.
+          Define target entities, keywords, or topics to begin the archival collection cycle.
         </CardDescription>
       </CardHeader>
       <CardContent>
@@ -69,7 +69,7 @@ export function DiscoveryConsole({ onDiscover, isSearching }: DiscoveryConsolePr
                   </Button>
                 </DropdownMenuTrigger>
                 <DropdownMenuContent className="bg-card border-primary/20">
-                  <DropdownMenuLabel className="text-[10px] uppercase text-muted-foreground">Select Relay Source</DropdownMenuLabel>
+                  <DropdownMenuLabel className="text-[10px] uppercase text-muted-foreground">Select Archive Source</DropdownMenuLabel>
                   <DropdownMenuSeparator />
                   {sources.map(s => (
                     <DropdownMenuItem key={s} onClick={() => setSource(s)} className="text-xs flex justify-between">
@@ -87,7 +87,7 @@ export function DiscoveryConsole({ onDiscover, isSearching }: DiscoveryConsolePr
                   </Button>
                 </DropdownMenuTrigger>
                 <DropdownMenuContent className="bg-card border-primary/20">
-                  <DropdownMenuLabel className="text-[10px] uppercase text-muted-foreground">Discovery Filters</DropdownMenuLabel>
+                  <DropdownMenuLabel className="text-[10px] uppercase text-muted-foreground">Content Filters</DropdownMenuLabel>
                   <DropdownMenuSeparator />
                   {filters.map(f => (
                     <DropdownMenuItem key={f} onClick={() => setActiveFilter(f)} className="text-xs flex justify-between">
@@ -105,10 +105,10 @@ export function DiscoveryConsole({ onDiscover, isSearching }: DiscoveryConsolePr
               {isSearching ? (
                 <>
                   <Loader2 className="w-4 h-4 mr-2 animate-spin" />
-                  Harvesting...
+                  Indexing...
                 </>
               ) : (
-                "Harvest Data"
+                "Index Content"
               )}
             </Button>
           </div>
