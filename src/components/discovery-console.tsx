@@ -4,33 +4,46 @@
 import { useState } from "react";
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
-import { Search, Loader2, Database, Globe, Filter } from "lucide-react";
+import { Search, Loader2, Database, Globe, Filter, Check } from "lucide-react";
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuLabel,
+  DropdownMenuSeparator,
+  DropdownMenuTrigger,
+} from "@/components/ui/dropdown-menu";
 
 interface DiscoveryConsoleProps {
-  onDiscover: (query: string) => void;
+  onDiscover: (query: string, options: { source: string; filter: string }) => void;
   isSearching: boolean;
 }
 
 export function DiscoveryConsole({ onDiscover, isSearching }: DiscoveryConsoleProps) {
   const [query, setQuery] = useState("");
+  const [source, setSource] = useState("Public Web");
+  const [activeFilter, setActiveFilter] = useState("All Content");
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
     if (query.trim()) {
-      onDiscover(query);
+      onDiscover(query, { source, filter: activeFilter });
     }
   };
 
+  const sources = ["Public Web", "News Archives", "Social Shards", "Academic Nodes"];
+  const filters = ["All Content", "Articles Only", "Video Transcripts", "Data Reports"];
+
   return (
-    <Card className="bg-card/50 border-primary/20 shadow-2xl overflow-hidden">
+    <Card className="bg-card/50 border-primary/20 shadow-2xl overflow-hidden relative">
       <div className="absolute top-0 left-0 w-full h-1 bg-gradient-to-r from-primary via-accent to-primary"></div>
       <CardHeader className="pb-4">
         <div className="flex items-center gap-2 mb-2">
           <Database className="w-5 h-5 text-primary" />
           <CardTitle className="font-headline tracking-tight text-xl">Discovery Console</CardTitle>
         </div>
-        <CardDescription className="text-muted-foreground/80">
+        <CardDescription className="text-muted-foreground/80 font-body">
           Define target entities, keywords, or topics to begin the digital harvesting process.
         </CardDescription>
       </CardHeader>
@@ -48,14 +61,41 @@ export function DiscoveryConsole({ onDiscover, isSearching }: DiscoveryConsolePr
           </div>
           <div className="flex flex-wrap items-center justify-between gap-4">
             <div className="flex gap-2">
-              <Button variant="outline" size="sm" className="h-9 gap-1.5 text-xs font-headline uppercase tracking-wider text-muted-foreground" type="button">
-                <Globe className="w-3.5 h-3.5" />
-                Public Web
-              </Button>
-              <Button variant="outline" size="sm" className="h-9 gap-1.5 text-xs font-headline uppercase tracking-wider text-muted-foreground" type="button">
-                <Filter className="w-3.5 h-3.5" />
-                Metadata Filters
-              </Button>
+              <DropdownMenu>
+                <DropdownMenuTrigger asChild>
+                  <Button variant="outline" size="sm" className="h-9 gap-1.5 text-[10px] font-headline uppercase tracking-wider text-muted-foreground border-primary/20 hover:border-primary/50">
+                    <Globe className="w-3.5 h-3.5" />
+                    {source}
+                  </Button>
+                </DropdownMenuTrigger>
+                <DropdownMenuContent className="bg-card border-primary/20">
+                  <DropdownMenuLabel className="text-[10px] uppercase text-muted-foreground">Select Relay Source</DropdownMenuLabel>
+                  <DropdownMenuSeparator />
+                  {sources.map(s => (
+                    <DropdownMenuItem key={s} onClick={() => setSource(s)} className="text-xs flex justify-between">
+                      {s} {source === s && <Check className="w-3 h-3 text-primary" />}
+                    </DropdownMenuItem>
+                  ))}
+                </DropdownMenuContent>
+              </DropdownMenu>
+
+              <DropdownMenu>
+                <DropdownMenuTrigger asChild>
+                  <Button variant="outline" size="sm" className="h-9 gap-1.5 text-[10px] font-headline uppercase tracking-wider text-muted-foreground border-primary/20 hover:border-primary/50">
+                    <Filter className="w-3.5 h-3.5" />
+                    {activeFilter}
+                  </Button>
+                </DropdownMenuTrigger>
+                <DropdownMenuContent className="bg-card border-primary/20">
+                  <DropdownMenuLabel className="text-[10px] uppercase text-muted-foreground">Discovery Filters</DropdownMenuLabel>
+                  <DropdownMenuSeparator />
+                  {filters.map(f => (
+                    <DropdownMenuItem key={f} onClick={() => setActiveFilter(f)} className="text-xs flex justify-between">
+                      {f} {activeFilter === f && <Check className="w-3 h-3 text-primary" />}
+                    </DropdownMenuItem>
+                  ))}
+                </DropdownMenuContent>
+              </DropdownMenu>
             </div>
             <Button 
               className="h-10 px-6 bg-primary hover:bg-primary/90 text-primary-foreground font-headline uppercase tracking-widest text-xs" 

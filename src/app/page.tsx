@@ -240,7 +240,7 @@ export default function EchoVaultDashboard() {
     toast({ title: "Vault Locked", description: "Operator session terminated." });
   };
 
-  const handleDiscover = async (searchQuery: string) => {
+  const handleDiscover = async (searchQuery: string, options: { source: string; filter: string }) => {
     if (!db || !user) return;
     setIsSearching(true);
     try {
@@ -256,7 +256,7 @@ export default function EchoVaultDashboard() {
           publishedAt: discovered.publishedAt,
           author: discovered.author,
           summary: "",
-          tags: ["discovered"],
+          tags: ["discovered", options.source.toLowerCase().replace(' ', '-')],
           archiveStatus: "pending",
           permissionGranted: true,
         };
@@ -269,7 +269,7 @@ export default function EchoVaultDashboard() {
           }));
         });
       }
-      toast({ title: "Harvesting Complete", description: "New digital assets identified." });
+      toast({ title: "Harvesting Complete", description: `Assets identified from ${options.source}.` });
     } catch (error) {
       toast({ variant: "destructive", title: "Crawl Interrupted", description: "Could not access global sources." });
     } finally {
