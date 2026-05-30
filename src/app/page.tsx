@@ -145,7 +145,6 @@ export default function EchoVaultDashboard() {
   // Profile Synchronization
   useEffect(() => {
     const syncProfile = async () => {
-      // If user exists and profile is confirmed missing after loading
       if (user && db && !authLoading && !profileLoading && !userProfile) {
         const userRef = doc(db, "users", user.uid);
         const newProfile = {
@@ -156,7 +155,6 @@ export default function EchoVaultDashboard() {
           role: "Archivist",
           createdAt: new Date().toISOString()
         };
-        // Use merge: true to safely handle creation/initialization
         setDoc(userRef, newProfile, { merge: true }).catch(async (error) => {
            errorEmitter.emit('permission-error', new FirestorePermissionError({
               path: userRef.path,
