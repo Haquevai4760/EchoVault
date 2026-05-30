@@ -1,4 +1,3 @@
-
 "use client";
 
 import { useState, useEffect } from "react";
@@ -145,7 +144,7 @@ export default function EchoVaultDashboard() {
   }, [db, user]);
   const { data: items = [] } = useCollection<ArchiveItem>(archiveItemsQuery);
 
-  // Profile Synchronization
+  // Profile Synchronization - Fixed to prevent overwriting existing roles
   useEffect(() => {
     const syncProfile = async () => {
       if (user && db && !authLoading && userProfile === undefined && !profileLoading) {
@@ -245,6 +244,8 @@ export default function EchoVaultDashboard() {
     setIsSearching(true);
     try {
       const discoveryRes = await discoverContent({ query: searchQuery, sourceNode: options.source });
+      if (!discoveryRes || !discoveryRes.items) throw new Error("No data returned from AI scout");
+
       for (const discovered of discoveryRes.items) {
         const newId = `item-${Date.now()}-${Math.random().toString(36).substr(2, 5)}`;
         const newItem: ArchiveItem = {
@@ -270,7 +271,8 @@ export default function EchoVaultDashboard() {
         });
       }
       toast({ title: "Indexing Complete", description: `Assets identified from ${options.source}.` });
-    } catch (error) {
+    } catch (error: any) {
+      console.error("Discovery Error:", error);
       toast({ variant: "destructive", title: "Collection Interrupted", description: "Could not access global sources." });
     } finally {
       setIsSearching(false);

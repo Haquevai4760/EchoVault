@@ -1,4 +1,3 @@
-
 'use server';
 /**
  * @fileOverview A Genkit flow for discovering potential archival content based on a search query.
@@ -39,18 +38,18 @@ const prompt = ai.definePrompt({
   name: 'discoverContentPrompt',
   input: { schema: DiscoverContentInputSchema },
   output: { schema: DiscoverContentOutputSchema },
-  prompt: `You are an intelligent digital scout for EchoVault. Your task is to find REALISTIC public data related to the user's query.
+  prompt: `You are an intelligent digital scout for EchoVault, a professional digital archive platform. 
+Your task is to find REALISTIC public data related to the user's query.
 
 User Query: "{{{query}}}"
 Selected Source Node: "{{{sourceNode}}}"
 
-The user wants to collect various media types including অডিও (audio), ভিডিও (video), টেক্সট (text), পিকচার (picture), and পোস্টার (poster). 
-If the query mentions specific formats (like "audio" or "video"), prioritize those. 
-
-Generate 5-8 items that represent real-world content. For example:
-- If searching for a person, find their official posts (Social Shards), interviews (Video), news (Public Web), or commemorative posters (Image/Poster).
-- Provide realistic titles and URLs. 
-- Ensure the 'contentType' matches the nature of the content.`,
+Instructions:
+1. The user wants to collect diverse media types including Audio (অডিও), Video (ভিডিও), Text (টেক্সট), Picture (পিকচার), and Poster (পোস্টার).
+2. If the user query is in Bengali, analyze it carefully to understand the intent.
+3. Identify 5-8 realistic items that exist in the public domain (News, Social Media, Archives).
+4. For each item, provide a realistic title, a plausible URL, and the correct 'contentType'.
+5. If the query asks for "all" (সকল) types of content for a person or topic, ensure the list is a mix of videos, articles, and images/posters.`,
 });
 
 const discoverContentFlow = ai.defineFlow(
@@ -60,7 +59,13 @@ const discoverContentFlow = ai.defineFlow(
     outputSchema: DiscoverContentOutputSchema,
   },
   async (input) => {
-    const { output } = await prompt(input);
-    return output!;
+    try {
+      const { output } = await prompt(input);
+      if (!output) throw new Error('No content discovered');
+      return output;
+    } catch (error) {
+      console.error('Discovery Flow Error:', error);
+      throw error;
+    }
   }
 );
