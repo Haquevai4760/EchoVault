@@ -1,0 +1,23 @@
+
+{
+  "placeholderImages": [
+    {
+      "id": "archive-hero",
+      "description": "Abstract digital vault representing archival security",
+      "imageUrl": "https://picsum.photos/seed/echovault/1200/600",
+      "imageHint": "digital vault"
+    },
+    {
+      "id": "content-type-video",
+      "description": "Video content placeholder",
+      "imageUrl": "https://picsum.photos/seed/video/400/300",
+      "imageHint": "video player"
+    },
+    {
+      "id": "content-type-article",
+      "description": "Article content placeholder",
+      "imageUrl": "https://picsum.photos/seed/article/400/300",
+      "imageHint": "newspaper article"
+    }
+  ]
+}
