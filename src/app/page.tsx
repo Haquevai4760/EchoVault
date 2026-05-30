@@ -64,6 +64,16 @@ import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@
 import { Badge } from "@/components/ui/badge";
 import { Progress } from "@/components/ui/progress";
 import { Separator } from "@/components/ui/separator";
+import {
+  AlertDialog,
+  AlertDialogAction,
+  AlertDialogCancel,
+  AlertDialogContent,
+  AlertDialogDescription,
+  AlertDialogFooter,
+  AlertDialogHeader,
+  AlertDialogTitle,
+} from "@/components/ui/alert-dialog";
 
 type AdminView = 'overview' | 'users' | 'logs' | 'plans' | 'payments' | 'analytics' | 'settings' | 'announce';
 
@@ -77,6 +87,7 @@ export default function EchoVaultDashboard() {
   const [processingId, setProcessingId] = useState<string | null>(null);
   const [currentView, setCurrentView] = useState<"dashboard" | AdminView>("dashboard");
   const [authMode, setAuthMode] = useState<"login" | "signup" | "forgot">("login");
+  const [isLogoutDialogOpen, setIsLogoutDialogOpen] = useState(false);
 
   // Auth Input State
   const [email, setEmail] = useState("");
@@ -211,6 +222,7 @@ export default function EchoVaultDashboard() {
     if (!auth) return;
     await signOut(auth);
     setCurrentView("dashboard");
+    setIsLogoutDialogOpen(false);
     toast({ title: "Vault Locked", description: "Operator session terminated." });
   };
 
@@ -445,7 +457,7 @@ export default function EchoVaultDashboard() {
                     className={cn("w-full justify-start gap-3 px-3 py-2 text-sm", currentView === 'overview' ? "bg-primary/10 text-primary" : "text-sidebar-foreground")}
                     onClick={() => setCurrentView("overview")}
                   >
-                    <BarChart3 className="w-4 h-4" />
+                    < BarChart3 className="w-4 h-4" />
                     Overview
                   </Button>
                   <Button 
@@ -520,7 +532,10 @@ export default function EchoVaultDashboard() {
               <p className="text-xs font-headline font-bold truncate">{user.displayName || "Operator"}</p>
               <p className="text-[10px] text-muted-foreground truncate">{user.email}</p>
             </div>
-            <button onClick={handleLogout} className="text-muted-foreground hover:text-destructive">
+            <button 
+              onClick={() => setIsLogoutDialogOpen(true)} 
+              className="text-muted-foreground hover:text-destructive transition-colors"
+            >
               <LogOut className="w-4 h-4" />
             </button>
           </div>
@@ -877,6 +892,27 @@ export default function EchoVaultDashboard() {
           </div>
         </ScrollArea>
       </main>
+
+      {/* Logout Confirmation Dialog */}
+      <AlertDialog open={isLogoutDialogOpen} onOpenChange={setIsLogoutDialogOpen}>
+        <AlertDialogContent className="bg-card border-primary/20">
+          <AlertDialogHeader>
+            <AlertDialogTitle className="font-headline text-xl">Terminate Session?</AlertDialogTitle>
+            <AlertDialogDescription className="font-body text-muted-foreground">
+              Are you sure you want to lock the vault and logout? You will need your credentials to re-enter.
+            </AlertDialogDescription>
+          </AlertDialogHeader>
+          <AlertDialogFooter>
+            <AlertDialogCancel className="bg-muted hover:bg-muted/80">Cancel</AlertDialogCancel>
+            <AlertDialogAction 
+              onClick={handleLogout}
+              className="bg-destructive text-destructive-foreground hover:bg-destructive/90"
+            >
+              Confirm Logout
+            </AlertDialogAction>
+          </AlertDialogFooter>
+        </AlertDialogContent>
+      </AlertDialog>
     </div>
   );
 }
