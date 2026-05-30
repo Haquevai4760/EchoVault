@@ -26,7 +26,6 @@ import {
   EyeOff, 
   ChevronLeft, 
   RefreshCw,
-  Search,
   Lock
 } from "lucide-react";
 import { useFirestore, useCollection, useDoc, useMemoFirebase, useUser, useAuth } from "@/firebase";

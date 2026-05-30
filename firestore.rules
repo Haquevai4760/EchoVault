@@ -2,10 +2,10 @@
 rules_version = '2';
 service cloud.firestore {
   match /databases/{database}/documents {
-    // Helper to check if the current user is an Admin
+    // Helper to check if the current user is an Admin (Case-insensitive)
     function isAdmin() {
-      return request.auth != null && 
-        get(/databases/$(database)/documents/users/$(request.auth.uid)).data.role == 'Admin';
+      let user = get(/databases/$(database)/documents/users/$(request.auth.uid)).data;
+      return request.auth != null && (user.role == 'Admin' || user.role == 'admin');
     }
 
     match /users/{userId} {
