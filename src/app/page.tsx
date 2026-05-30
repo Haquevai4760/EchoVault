@@ -1,6 +1,7 @@
+
 "use client";
 
-import { useState, useMemo } from "react";
+import { useState } from "react";
 import { DiscoveryConsole } from "@/components/discovery-console";
 import { ArchiveCard } from "@/components/archive-card";
 import { ArchivalReport } from "@/components/archival-report";
@@ -11,13 +12,15 @@ import { discoverContent } from "@/ai/flows/discover-content";
 import { extractContent } from "@/ai/flows/extract-content";
 import { useToast } from "@/hooks/use-toast";
 import { ScrollArea } from "@/components/ui/scroll-area";
-import { Database, Sparkles, History, Loader2, PieChart, Activity } from "lucide-react";
+import { Database, Sparkles, History, Loader2, PieChart, Activity, BookOpen, Info, ArrowRight } from "lucide-react";
 import { Separator } from "@/components/ui/separator";
 import { useFirestore, useCollection, useDoc, useMemoFirebase } from "@/firebase";
 import { collection, doc, setDoc, updateDoc, query, orderBy, where, getDocs, limit, serverTimestamp } from "firebase/firestore";
 import { errorEmitter } from "@/firebase/error-emitter";
 import { FirestorePermissionError } from "@/firebase/errors";
 import { cn } from "@/lib/utils";
+import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from "@/components/ui/accordion";
 
 const INITIAL_REPORT: ArchiveReport = {
   totalItems: 0,
@@ -52,7 +55,8 @@ export default function EchoVaultDashboard() {
   const updateReportStat = (field: keyof ArchiveReport, increment: number = 1) => {
     if (!db) return;
     const reportRef = doc(db, "reports", "summary");
-    const currentVal = (report as any)?.[field] || 0;
+    const currentReport = report || INITIAL_REPORT;
+    const currentVal = (currentReport as any)?.[field] || 0;
     setDoc(reportRef, { [field]: Math.max(0, currentVal + increment) }, { merge: true }).catch(async (error) => {
       errorEmitter.emit('permission-error', new FirestorePermissionError({
         path: reportRef.path,
@@ -123,27 +127,24 @@ export default function EchoVaultDashboard() {
   };
 
   const handleArchive = async (id: string) => {
-    const item = items.find(i => i.id === id);
+    const item = items?.find(i => i.id === id);
     if (!item || !db) return;
 
     setProcessingId(id);
     const itemRef = doc(db, "archiveItems", id);
     
     try {
-      // Step 1: Extract Full Text
       const extractRes = await extractContent({
         url: item.url,
         title: item.title,
       });
 
-      // Step 2: Summarize
       const summaryRes = await summarizeArchivedContent({
         title: item.title,
         contentType: item.contentType,
         fullContent: extractRes.fullText,
       });
 
-      // Step 3: Tag and Categorize
       const tagsRes = await suggestArchivalTags({
         title: item.title,
         summary: summaryRes.summary,
@@ -236,7 +237,67 @@ export default function EchoVaultDashboard() {
 
         <ScrollArea className="flex-grow">
           <div className="max-w-6xl mx-auto p-8 space-y-8 pb-20">
+            {/* Quick Start Guide */}
+            <Card className="bg-primary/5 border-primary/20 overflow-hidden">
+              <CardHeader className="pb-2">
+                <div className="flex items-center gap-2">
+                  <BookOpen className="w-5 h-5 text-primary" />
+                  <CardTitle className="text-lg font-headline">Operator Manual: How to use EchoVault</CardTitle>
+                </div>
+              </CardHeader>
+              <CardContent>
+                <Accordion type="single" collapsible className="w-full">
+                  <AccordionItem value="step-1" className="border-primary/10">
+                    <AccordionTrigger className="text-sm font-headline hover:no-underline">
+                      <div className="flex items-center gap-3">
+                        <span className="flex items-center justify-center w-6 h-6 rounded-full bg-primary text-primary-foreground text-[10px] font-bold">1</span>
+                        Harvest Data from Public Web
+                      </div>
+                    </AccordionTrigger>
+                    <AccordionContent className="text-xs text-muted-foreground pl-9 font-body leading-relaxed">
+                      Enter any topic, entity, or keyword in the **Discovery Console** below (e.g., "Global Climate Policy"). 
+                      The AI Agent will scour the public web to find relevant articles, reports, and posts. 
+                      Found items will appear in the **Harvester Results** as "Pending Discovery".
+                    </AccordionContent>
+                  </AccordionItem>
+                  <AccordionItem value="step-2" className="border-primary/10">
+                    <AccordionTrigger className="text-sm font-headline hover:no-underline">
+                      <div className="flex items-center gap-3">
+                        <span className="flex items-center justify-center w-6 h-6 rounded-full bg-primary text-primary-foreground text-[10px] font-bold">2</span>
+                        Initiate Archival Processing
+                      </div>
+                    </AccordionTrigger>
+                    <AccordionContent className="text-xs text-muted-foreground pl-9 font-body leading-relaxed">
+                      Click the **Archive** button on any discovered item. This triggers the AI Pipeline:
+                      <ul className="list-disc pl-4 mt-2 space-y-1">
+                        <li><strong>Extraction:</strong> Scrapes the full text and metadata from the source.</li>
+                        <li><strong>Summarization:</strong> Generates a concise summary of the content.</li>
+                        <li><strong>Intelligence:</strong> Suggests tags, sentiment, and categories for the vault.</li>
+                      </ul>
+                    </AccordionContent>
+                  </AccordionItem>
+                  <AccordionItem value="step-3" className="border-none">
+                    <AccordionTrigger className="text-sm font-headline hover:no-underline">
+                      <div className="flex items-center gap-3">
+                        <span className="flex items-center justify-center w-6 h-6 rounded-full bg-primary text-primary-foreground text-[10px] font-bold">3</span>
+                        Secure in Digital Vault
+                      </div>
+                    </AccordionTrigger>
+                    <AccordionContent className="text-xs text-muted-foreground pl-9 font-body leading-relaxed">
+                      Once processed, the item status changes to **Archived**. 
+                      All extracted data is permanently persisted in the Firestore database. 
+                      You can monitor the health of your archive in the **Operational Statistics** panel.
+                    </AccordionContent>
+                  </AccordionItem>
+                </Accordion>
+              </CardContent>
+            </Card>
+
             <section>
+              <div className="flex items-center gap-2 mb-4">
+                <Info className="w-4 h-4 text-muted-foreground" />
+                <h3 className="text-[10px] font-headline uppercase tracking-widest text-muted-foreground">Operational Statistics</h3>
+              </div>
               <ArchivalReport report={report || INITIAL_REPORT} />
             </section>
 
@@ -250,11 +311,11 @@ export default function EchoVaultDashboard() {
               <div className="flex items-center justify-between">
                 <div>
                   <h3 className="text-xl font-headline font-bold">Harvester Results</h3>
-                  <p className="text-sm text-muted-foreground">Persisted data discovered on the public web.</p>
+                  <p className="text-sm text-muted-foreground">Real-time public data feed discovered by AI scout.</p>
                 </div>
               </div>
 
-              {items.length > 0 ? (
+              {items && items.length > 0 ? (
                 <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
                   {items.map(item => (
                     <ArchiveCard 
@@ -269,7 +330,7 @@ export default function EchoVaultDashboard() {
                 <div className="flex flex-col items-center justify-center py-24 border border-dashed border-primary/20 rounded-3xl bg-primary/5">
                   <Database className="w-12 h-12 text-primary/20 mb-4" />
                   <p className="text-muted-foreground font-headline text-center max-w-xs">
-                    No data in the feed. Use the Discovery Console to initiate a harvest.
+                    The feed is empty. Start a new harvest in the Discovery Console.
                   </p>
                 </div>
               )}
