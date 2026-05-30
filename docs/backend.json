@@ -10,8 +10,10 @@
         "displayName": { "type": "string" },
         "email": { "type": "string" },
         "photoURL": { "type": "string" },
+        "role": { "type": "string", "enum": ["Admin", "Archivist"] },
         "driveConnected": { "type": "boolean" },
-        "driveFolderId": { "type": "string" }
+        "driveFolderId": { "type": "string" },
+        "createdAt": { "type": "string", "format": "date-time" }
       }
     },
     "ArchiveItem": {
