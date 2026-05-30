@@ -131,14 +131,14 @@ export default function EchoVaultDashboard() {
     }
   }, [isAdmin, currentView]);
 
-  // Admin Data
+  // Admin Data - Real-time fetching
   const allUsersQuery = useMemoFirebase(() => {
     if (!db || !isAdmin) return null;
     return query(collection(db, "users"), limit(100));
   }, [db, isAdmin]);
   const { data: allUsers = [] } = useCollection<any>(allUsersQuery);
 
-  // User Items
+  // User Items - Real-time fetching
   const archiveItemsQuery = useMemoFirebase(() => {
     if (!db || !user) return null;
     return query(collection(db, "users", user.uid, "archiveItems"), orderBy("publishedAt", "desc"), limit(50));
