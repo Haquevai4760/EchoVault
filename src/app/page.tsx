@@ -46,11 +46,10 @@ import {
   History,
   TrendingUp,
   Download,
-  Terminal,
-  Layers
+  Terminal
 } from "lucide-react";
 import { useFirestore, useCollection, useDoc, useMemoFirebase, useUser, useAuth } from "@/firebase";
-import { collection, doc, setDoc, updateDoc, query, orderBy, limit, serverTimestamp, getDoc } from "firebase/firestore";
+import { collection, doc, setDoc, updateDoc, query, orderBy, limit, serverTimestamp } from "firebase/firestore";
 import { 
   GoogleAuthProvider, 
   signInWithPopup, 
@@ -73,7 +72,6 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { Badge } from "@/components/ui/badge";
 import { Progress } from "@/components/ui/progress";
-import { Separator } from "@/components/ui/separator";
 import {
   AlertDialog,
   AlertDialogAction,
@@ -147,27 +145,25 @@ export default function EchoVaultDashboard() {
   // Profile Synchronization
   useEffect(() => {
     const syncProfile = async () => {
-      if (user && db && !authLoading && userProfile === undefined && !profileLoading) {
+      // If user exists and profile is confirmed missing after loading
+      if (user && db && !authLoading && !profileLoading && !userProfile) {
         const userRef = doc(db, "users", user.uid);
-        const docSnap = await getDoc(userRef);
-        
-        if (!docSnap.exists()) {
-          const newProfile = {
-            uid: user.uid,
-            displayName: user.displayName || user.email?.split('@')[0] || "Operator",
-            email: user.email,
-            photoURL: user.photoURL || "",
-            role: "Archivist",
-            createdAt: new Date().toISOString()
-          };
-          setDoc(userRef, newProfile).catch(async (error) => {
-             errorEmitter.emit('permission-error', new FirestorePermissionError({
-                path: userRef.path,
-                operation: 'create',
-                requestResourceData: newProfile,
-              }));
-          });
-        }
+        const newProfile = {
+          uid: user.uid,
+          displayName: user.displayName || user.email?.split('@')[0] || "Operator",
+          email: user.email,
+          photoURL: user.photoURL || "",
+          role: "Archivist",
+          createdAt: new Date().toISOString()
+        };
+        // Use merge: true to safely handle creation/initialization
+        setDoc(userRef, newProfile, { merge: true }).catch(async (error) => {
+           errorEmitter.emit('permission-error', new FirestorePermissionError({
+              path: userRef.path,
+              operation: 'write',
+              requestResourceData: newProfile,
+            }));
+        });
       }
     };
     syncProfile();
@@ -1229,4 +1225,3 @@ export default function EchoVaultDashboard() {
     </div>
   );
 }
-
