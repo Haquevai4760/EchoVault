@@ -1,0 +1,50 @@
+
+{
+  "entities": {
+    "ArchiveItem": {
+      "title": "Archive Item",
+      "description": "A piece of public data harvested and archived.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string" },
+        "title": { "type": "string" },
+        "source": { "type": "string" },
+        "url": { "type": "string" },
+        "contentType": { "type": "string", "enum": ["video", "audio", "image", "document", "post", "article"] },
+        "publishedAt": { "type": "string" },
+        "author": { "type": "string" },
+        "summary": { "type": "string" },
+        "tags": { "type": "array", "items": { "type": "string" } },
+        "sentiment": { "type": "string", "enum": ["positive", "negative", "neutral", "mixed"] },
+        "categories": { "type": "array", "items": { "type": "string" } },
+        "archiveStatus": { "type": "string", "enum": ["pending", "archived", "failed", "duplicate", "restricted"] },
+        "permissionGranted": { "type": "boolean" }
+      },
+      "required": ["title", "source", "url", "contentType", "archiveStatus"]
+    },
+    "ArchiveReport": {
+      "title": "Archive Report",
+      "description": "Global operational statistics for the vault.",
+      "type": "object",
+      "properties": {
+        "totalItems": { "type": "number" },
+        "newItems": { "type": "number" },
+        "duplicates": { "type": "number" },
+        "failedItems": { "type": "number" }
+      }
+    }
+  },
+  "auth": {
+    "providers": ["google.com"]
+  },
+  "firestore": {
+    "/archiveItems/{itemId}": {
+      "schema": "ArchiveItem",
+      "description": "Collection of archived digital assets."
+    },
+    "/reports/summary": {
+      "schema": "ArchiveReport",
+      "description": "Summary statistics for the archival dashboard."
+    }
+  }
+}
