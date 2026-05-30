@@ -144,7 +144,7 @@ export default function EchoVaultDashboard() {
   }, [db, user]);
   const { data: items = [] } = useCollection<ArchiveItem>(archiveItemsQuery);
 
-  // Profile Synchronization - Fixed to prevent overwriting existing roles
+  // Profile Synchronization
   useEffect(() => {
     const syncProfile = async () => {
       if (user && db && !authLoading && userProfile === undefined && !profileLoading) {
@@ -1195,7 +1195,6 @@ export default function EchoVaultDashboard() {
         </ScrollArea>
       </main>
 
-      {/* Logout Confirmation Dialog */}
       <AlertDialog open={isLogoutDialogOpen} onOpenChange={setIsLogoutDialogOpen}>
         <AlertDialogContent className="bg-card border-primary/20">
           <AlertDialogHeader>
