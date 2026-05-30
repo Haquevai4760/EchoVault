@@ -26,7 +26,18 @@ import {
   EyeOff, 
   ChevronLeft, 
   RefreshCw,
-  Lock
+  BarChart3,
+  ListTree,
+  CreditCard,
+  Wallet,
+  LineChart,
+  Settings,
+  Megaphone,
+  Plus,
+  Search,
+  CheckCircle2,
+  AlertCircle,
+  Clock
 } from "lucide-react";
 import { useFirestore, useCollection, useDoc, useMemoFirebase, useUser, useAuth } from "@/firebase";
 import { collection, doc, setDoc, updateDoc, query, orderBy, limit, serverTimestamp, getDoc } from "firebase/firestore";
@@ -51,6 +62,10 @@ import { Label } from "@/components/ui/label";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { Badge } from "@/components/ui/badge";
+import { Progress } from "@/components/ui/progress";
+import { Separator } from "@/components/ui/separator";
+
+type AdminView = 'overview' | 'users' | 'logs' | 'plans' | 'payments' | 'analytics' | 'settings' | 'announce';
 
 export default function EchoVaultDashboard() {
   const { user, loading: authLoading } = useUser();
@@ -60,7 +75,7 @@ export default function EchoVaultDashboard() {
   
   const [isSearching, setIsSearching] = useState(false);
   const [processingId, setProcessingId] = useState<string | null>(null);
-  const [currentView, setCurrentView] = useState<"dashboard" | "admin">("dashboard");
+  const [currentView, setCurrentView] = useState<"dashboard" | AdminView>("dashboard");
   const [authMode, setAuthMode] = useState<"login" | "signup" | "forgot">("login");
 
   // Auth Input State
@@ -74,7 +89,7 @@ export default function EchoVaultDashboard() {
   const [showPassword, setShowPassword] = useState(false);
   const [showConfirmPassword, setShowConfirmPassword] = useState(false);
 
-  // User Profile with loading state
+  // User Profile
   const userProfileRef = useMemoFirebase(() => {
     if (!db || !user) return null;
     return doc(db, "users", user.uid);
@@ -98,7 +113,7 @@ export default function EchoVaultDashboard() {
   }, [db, user]);
   const { data: items = [] } = useCollection<ArchiveItem>(archiveItemsQuery);
 
-  // Profile Synchronization - strictly prevents overwriting existing data
+  // Profile Synchronization
   useEffect(() => {
     const syncProfile = async () => {
       if (user && db && !authLoading && userProfile === undefined && !profileLoading) {
@@ -139,7 +154,6 @@ export default function EchoVaultDashboard() {
   const handleEmailSignup = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!auth || !email || !password || !displayName) return;
-    
     if (password !== confirmPassword) {
       toast({ variant: "destructive", title: "Policy Violation", description: "Passwords do not match." });
       return;
@@ -399,26 +413,93 @@ export default function EchoVaultDashboard() {
           </div>
         </div>
         
-        <div className="flex-grow p-4 space-y-2">
-          <Button 
-            variant="ghost" 
-            className={cn("w-full justify-start gap-3 px-3 py-2 text-sm", currentView === 'dashboard' ? "bg-primary/10 text-primary" : "text-sidebar-foreground")}
-            onClick={() => setCurrentView("dashboard")}
-          >
-            <LayoutDashboard className="w-4 h-4" />
-            Harvesting Console
-          </Button>
-          {isAdmin && (
-            <Button 
-              variant="ghost" 
-              className={cn("w-full justify-start gap-3 px-3 py-2 text-sm", currentView === 'admin' ? "bg-primary/10 text-primary" : "text-sidebar-foreground")}
-              onClick={() => setCurrentView("admin")}
-            >
-              <Users className="w-4 h-4" />
-              Network Admin
-            </Button>
-          )}
-        </div>
+        <ScrollArea className="flex-grow px-4">
+          <div className="space-y-6">
+            <div>
+              <p className="px-3 mb-2 text-[10px] font-bold text-muted-foreground uppercase tracking-widest">Main Operations</p>
+              <Button 
+                variant="ghost" 
+                className={cn("w-full justify-start gap-3 px-3 py-2 text-sm", currentView === 'dashboard' ? "bg-primary/10 text-primary" : "text-sidebar-foreground")}
+                onClick={() => setCurrentView("dashboard")}
+              >
+                <LayoutDashboard className="w-4 h-4" />
+                Harvesting Console
+              </Button>
+            </div>
+
+            {isAdmin && (
+              <div>
+                <p className="px-3 mb-2 text-[10px] font-bold text-muted-foreground uppercase tracking-widest">Network Admin</p>
+                <div className="space-y-1">
+                  <Button 
+                    variant="ghost" 
+                    className={cn("w-full justify-start gap-3 px-3 py-2 text-sm", currentView === 'overview' ? "bg-primary/10 text-primary" : "text-sidebar-foreground")}
+                    onClick={() => setCurrentView("overview")}
+                  >
+                    <BarChart3 className="w-4 h-4" />
+                    Overview
+                  </Button>
+                  <Button 
+                    variant="ghost" 
+                    className={cn("w-full justify-start gap-3 px-3 py-2 text-sm", currentView === 'users' ? "bg-primary/10 text-primary" : "text-sidebar-foreground")}
+                    onClick={() => setCurrentView("users")}
+                  >
+                    <Users className="w-4 h-4" />
+                    User List
+                  </Button>
+                  <Button 
+                    variant="ghost" 
+                    className={cn("w-full justify-start gap-3 px-3 py-2 text-sm", currentView === 'logs' ? "bg-primary/10 text-primary" : "text-sidebar-foreground")}
+                    onClick={() => setCurrentView("logs")}
+                  >
+                    <ListTree className="w-4 h-4" />
+                    System Logs
+                  </Button>
+                  <Button 
+                    variant="ghost" 
+                    className={cn("w-full justify-start gap-3 px-3 py-2 text-sm", currentView === 'plans' ? "bg-primary/10 text-primary" : "text-sidebar-foreground")}
+                    onClick={() => setCurrentView("plans")}
+                  >
+                    <CreditCard className="w-4 h-4" />
+                    Plan Maker
+                  </Button>
+                  <Button 
+                    variant="ghost" 
+                    className={cn("w-full justify-start gap-3 px-3 py-2 text-sm", currentView === 'payments' ? "bg-primary/10 text-primary" : "text-sidebar-foreground")}
+                    onClick={() => setCurrentView("payments")}
+                  >
+                    <Wallet className="w-4 h-4" />
+                    Payments
+                  </Button>
+                  <Button 
+                    variant="ghost" 
+                    className={cn("w-full justify-start gap-3 px-3 py-2 text-sm", currentView === 'analytics' ? "bg-primary/10 text-primary" : "text-sidebar-foreground")}
+                    onClick={() => setCurrentView("analytics")}
+                  >
+                    <LineChart className="w-4 h-4" />
+                    Analytics
+                  </Button>
+                  <Button 
+                    variant="ghost" 
+                    className={cn("w-full justify-start gap-3 px-3 py-2 text-sm", currentView === 'announce' ? "bg-primary/10 text-primary" : "text-sidebar-foreground")}
+                    onClick={() => setCurrentView("announce")}
+                  >
+                    <Megaphone className="w-4 h-4" />
+                    Announcements
+                  </Button>
+                  <Button 
+                    variant="ghost" 
+                    className={cn("w-full justify-start gap-3 px-3 py-2 text-sm", currentView === 'settings' ? "bg-primary/10 text-primary" : "text-sidebar-foreground")}
+                    onClick={() => setCurrentView("settings")}
+                  >
+                    <Settings className="w-4 h-4" />
+                    Settings
+                  </Button>
+                </div>
+              </div>
+            )}
+          </div>
+        </ScrollArea>
 
         <div className="p-4 mt-auto">
           <div className="flex items-center gap-3 p-2 rounded-lg bg-muted/30 border border-primary/10">
@@ -439,8 +520,8 @@ export default function EchoVaultDashboard() {
 
       <main className="flex-grow flex flex-col h-full relative">
         <header className="h-16 border-b flex items-center justify-between px-8 bg-background/50 backdrop-blur-md sticky top-0 z-10">
-          <h2 className="font-headline font-semibold text-lg">
-            {currentView === 'dashboard' ? 'Digital Harvesting Cycle' : 'Operator Management System'}
+          <h2 className="font-headline font-semibold text-lg capitalize">
+            {currentView === 'dashboard' ? 'Digital Harvesting Cycle' : currentView.replace('-', ' ')}
           </h2>
           <div className="flex items-center gap-4">
              <div className="flex items-center gap-2 text-xs text-muted-foreground bg-muted/50 px-3 py-1.5 rounded-full border border-primary/20">
@@ -451,58 +532,111 @@ export default function EchoVaultDashboard() {
         </header>
 
         <ScrollArea className="flex-grow">
-          {currentView === 'dashboard' ? (
-            <div className="max-w-6xl mx-auto p-8 space-y-8 pb-20">
-              <Card className="bg-primary/5 border-primary/20">
-                <CardHeader>
-                  <div className="flex items-center gap-2">
-                    <Info className="w-5 h-5 text-primary" />
-                    <CardTitle className="text-lg font-headline">Vault Operations Manual</CardTitle>
-                  </div>
-                </CardHeader>
-                <CardContent>
-                  <Accordion type="single" collapsible>
-                    <AccordionItem value="1">
-                      <AccordionTrigger className="text-sm">1. Asset Identification</AccordionTrigger>
-                      <AccordionContent className="text-xs text-muted-foreground">Input keywords to search the public web for data shards ready for archival.</AccordionContent>
-                    </AccordionItem>
-                    <AccordionItem value="2">
-                      <AccordionTrigger className="text-sm">2. AI Archival Protocol</AccordionTrigger>
-                      <AccordionContent className="text-xs text-muted-foreground">EchoVault agents will automatically extract, summarize, and categorize shards.</AccordionContent>
-                    </AccordionItem>
-                  </Accordion>
-                </CardContent>
-              </Card>
+          <div className="max-w-6xl mx-auto p-8 pb-20 space-y-8">
+            {currentView === 'dashboard' && (
+              <>
+                <Card className="bg-primary/5 border-primary/20">
+                  <CardHeader>
+                    <div className="flex items-center gap-2">
+                      <Info className="w-5 h-5 text-primary" />
+                      <CardTitle className="text-lg font-headline">Vault Operations Manual</CardTitle>
+                    </div>
+                  </CardHeader>
+                  <CardContent>
+                    <Accordion type="single" collapsible>
+                      <AccordionItem value="1">
+                        <AccordionTrigger className="text-sm">1. Asset Identification</AccordionTrigger>
+                        <AccordionContent className="text-xs text-muted-foreground">Input keywords to search the public web for data shards ready for archival.</AccordionContent>
+                      </AccordionItem>
+                      <AccordionItem value="2">
+                        <AccordionTrigger className="text-sm">2. AI Archival Protocol</AccordionTrigger>
+                        <AccordionContent className="text-xs text-muted-foreground">EchoVault agents will automatically extract, summarize, and categorize shards.</AccordionContent>
+                      </AccordionItem>
+                    </Accordion>
+                  </CardContent>
+                </Card>
 
-              <section>
-                <DiscoveryConsole onDiscover={handleDiscover} isSearching={isSearching} />
-              </section>
+                <section>
+                  <DiscoveryConsole onDiscover={handleDiscover} isSearching={isSearching} />
+                </section>
 
-              <section className="space-y-6">
-                <div>
-                  <h3 className="text-xl font-headline font-bold">Discovery Stream</h3>
-                  <p className="text-sm text-muted-foreground">Unsecured shards identified for potential harvesting.</p>
-                </div>
-                {items.length > 0 ? (
-                  <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-                    {items.map(item => (
-                      <ArchiveCard key={item.id} item={item} onArchive={handleArchive} isProcessing={processingId === item.id} />
-                    ))}
+                <section className="space-y-6">
+                  <div>
+                    <h3 className="text-xl font-headline font-bold">Discovery Stream</h3>
+                    <p className="text-sm text-muted-foreground">Unsecured shards identified for potential harvesting.</p>
                   </div>
-                ) : (
-                  <div className="py-24 border border-dashed border-primary/20 rounded-3xl bg-primary/5 text-center">
-                    <Sparkles className="w-12 h-12 text-primary/20 mx-auto mb-4" />
-                    <p className="text-muted-foreground font-headline">No shards detected. Start a harvesting cycle.</p>
-                  </div>
-                )}
-              </section>
-            </div>
-          ) : (
-            <div className="max-w-6xl mx-auto p-8 space-y-8 pb-20">
+                  {items.length > 0 ? (
+                    <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+                      {items.map(item => (
+                        <ArchiveCard key={item.id} item={item} onArchive={handleArchive} isProcessing={processingId === item.id} />
+                      ))}
+                    </div>
+                  ) : (
+                    <div className="py-24 border border-dashed border-primary/20 rounded-3xl bg-primary/5 text-center">
+                      <Sparkles className="w-12 h-12 text-primary/20 mx-auto mb-4" />
+                      <p className="text-muted-foreground font-headline">No shards detected. Start a harvesting cycle.</p>
+                    </div>
+                  )}
+                </section>
+              </>
+            )}
+
+            {currentView === 'overview' && (
+              <div className="grid grid-cols-1 md:grid-cols-4 gap-6">
+                <Card className="bg-primary/5 border-primary/10">
+                  <CardHeader className="p-4">
+                    <CardDescription className="text-[10px] uppercase font-bold tracking-widest">Total Nodes</CardDescription>
+                    <CardTitle className="text-2xl font-bold">{allUsers.length}</CardTitle>
+                  </CardHeader>
+                  <CardContent className="p-4 pt-0">
+                    <Progress value={75} className="h-1" />
+                    <p className="text-[10px] text-muted-foreground mt-2 flex items-center gap-1"><CheckCircle2 className="w-3 h-3 text-green-500" /> System verified</p>
+                  </CardContent>
+                </Card>
+                <Card className="bg-accent/5 border-accent/10">
+                  <CardHeader className="p-4">
+                    <CardDescription className="text-[10px] uppercase font-bold tracking-widest">Live Shards</CardDescription>
+                    <CardTitle className="text-2xl font-bold">1,284</CardTitle>
+                  </CardHeader>
+                  <CardContent className="p-4 pt-0">
+                    <Progress value={45} className="h-1" />
+                    <p className="text-[10px] text-muted-foreground mt-2 flex items-center gap-1"><Clock className="w-3 h-3 text-accent" /> Real-time sync</p>
+                  </CardContent>
+                </Card>
+                <Card className="bg-orange-500/5 border-orange-500/10">
+                  <CardHeader className="p-4">
+                    <CardDescription className="text-[10px] uppercase font-bold tracking-widest">Revenue</CardDescription>
+                    <CardTitle className="text-2xl font-bold">$12.4k</CardTitle>
+                  </CardHeader>
+                  <CardContent className="p-4 pt-0">
+                    <Progress value={90} className="h-1" />
+                    <p className="text-[10px] text-muted-foreground mt-2 flex items-center gap-1"><LineChart className="w-3 h-3 text-orange-500" /> +12% from last cycle</p>
+                  </CardContent>
+                </Card>
+                <Card className="bg-green-500/5 border-green-500/10">
+                  <CardHeader className="p-4">
+                    <CardDescription className="text-[10px] uppercase font-bold tracking-widest">Latency</CardDescription>
+                    <CardTitle className="text-2xl font-bold">14ms</CardTitle>
+                  </CardHeader>
+                  <CardContent className="p-4 pt-0">
+                    <Progress value={10} className="h-1" />
+                    <p className="text-[10px] text-muted-foreground mt-2 flex items-center gap-1"><CheckCircle2 className="w-3 h-3 text-green-500" /> Optimal performance</p>
+                  </CardContent>
+                </Card>
+              </div>
+            )}
+
+            {currentView === 'users' && (
               <Card>
-                <CardHeader>
-                  <CardTitle>Operator Network</CardTitle>
-                  <CardDescription>Authorized personnel connected to EchoVault.</CardDescription>
+                <CardHeader className="flex flex-row items-center justify-between">
+                  <div>
+                    <CardTitle>Operator Network</CardTitle>
+                    <CardDescription>Authorized personnel connected to EchoVault.</CardDescription>
+                  </div>
+                  <div className="relative">
+                    <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-muted-foreground" />
+                    <Input placeholder="Filter nodes..." className="pl-9 w-64" />
+                  </div>
                 </CardHeader>
                 <CardContent>
                   <Table>
@@ -511,7 +645,8 @@ export default function EchoVaultDashboard() {
                         <TableHead>Operator</TableHead>
                         <TableHead>Channel</TableHead>
                         <TableHead>Clearance</TableHead>
-                        <TableHead>Status</TableHead>
+                        <TableHead>Joined</TableHead>
+                        <TableHead className="text-right">Actions</TableHead>
                       </TableRow>
                     </TableHeader>
                     <TableBody>
@@ -532,11 +667,9 @@ export default function EchoVaultDashboard() {
                               {u.role}
                             </Badge>
                           </TableCell>
-                          <TableCell>
-                            <div className="flex items-center gap-2 text-xs text-green-500">
-                              <ShieldCheck className="w-3 h-3" />
-                              Authorized
-                            </div>
+                          <TableCell className="text-[10px] text-muted-foreground">{new Date(u.createdAt).toLocaleDateString()}</TableCell>
+                          <TableCell className="text-right">
+                            <Button variant="ghost" size="sm" className="h-8 w-8 p-0"><Settings className="w-4 h-4" /></Button>
                           </TableCell>
                         </TableRow>
                       ))}
@@ -544,35 +677,195 @@ export default function EchoVaultDashboard() {
                   </Table>
                 </CardContent>
               </Card>
+            )}
 
+            {currentView === 'logs' && (
+              <div className="space-y-4">
+                {[1,2,3,4,5].map(i => (
+                  <div key={i} className="flex gap-4 p-4 rounded-lg bg-muted/30 border border-primary/5">
+                    <div className="w-8 h-8 rounded-full bg-primary/10 flex items-center justify-center shrink-0">
+                      <Database className="w-4 h-4 text-primary" />
+                    </div>
+                    <div className="flex-grow space-y-1">
+                      <p className="text-sm font-headline">Node <strong>#88{i}</strong> initiated harvesting cycle on "Renewable Energy"</p>
+                      <p className="text-[10px] text-muted-foreground">02:4{i} PM • Global Relay #04</p>
+                    </div>
+                    <Badge variant="outline" className="h-5 text-[9px] uppercase">Verified</Badge>
+                  </div>
+                ))}
+              </div>
+            )}
+
+            {currentView === 'plans' && (
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
+                <Card>
+                  <CardHeader>
+                    <CardTitle>Plan Architect</CardTitle>
+                    <CardDescription>Design archival access tiers.</CardDescription>
+                  </CardHeader>
+                  <CardContent className="space-y-4">
+                    <div className="space-y-2">
+                      <Label>Plan Title</Label>
+                      <Input placeholder="e.g., Enterprise Shard" />
+                    </div>
+                    <div className="grid grid-cols-2 gap-4">
+                      <div className="space-y-2">
+                        <Label>Monthly Credit</Label>
+                        <Input type="number" placeholder="5000" />
+                      </div>
+                      <div className="space-y-2">
+                        <Label>Node Limit</Label>
+                        <Input type="number" placeholder="5" />
+                      </div>
+                    </div>
+                    <div className="space-y-2">
+                      <Label>Price (USD)</Label>
+                      <Input type="number" placeholder="49.99" />
+                    </div>
+                    <Button className="w-full gap-2"><Plus className="w-4 h-4" /> Forge Plan</Button>
+                  </CardContent>
+                </Card>
+                <div className="space-y-4">
+                  <p className="text-[10px] font-bold text-muted-foreground uppercase tracking-widest">Active Tiers</p>
+                  <Card className="bg-primary/5 border-primary/20">
+                    <CardHeader className="p-4 pb-2">
+                      <CardTitle className="text-lg">Archivist Pro</CardTitle>
+                    </CardHeader>
+                    <CardContent className="p-4 pt-0">
+                      <p className="text-2xl font-bold">$29/mo</p>
+                      <ul className="text-xs text-muted-foreground mt-4 space-y-2">
+                        <li className="flex items-center gap-2"><CheckCircle2 className="w-3 h-3 text-primary" /> 1000 AI Summaries</li>
+                        <li className="flex items-center gap-2"><CheckCircle2 className="w-3 h-3 text-primary" /> Drive Sync Enabled</li>
+                      </ul>
+                    </CardContent>
+                  </Card>
+                </div>
+              </div>
+            )}
+
+            {currentView === 'payments' && (
+              <Card>
+                <CardHeader>
+                  <CardTitle>Vault Transactions</CardTitle>
+                  <CardDescription>Verification required for manual relay payments.</CardDescription>
+                </CardHeader>
+                <CardContent>
+                  <Table>
+                    <TableHeader>
+                      <TableRow>
+                        <TableHead>Transaction ID</TableHead>
+                        <TableHead>Operator</TableHead>
+                        <TableHead>Amount</TableHead>
+                        <TableHead>Status</TableHead>
+                        <TableHead className="text-right">Action</TableHead>
+                      </TableRow>
+                    </TableHeader>
+                    <TableBody>
+                      <TableRow>
+                        <TableCell className="font-mono text-[10px]">TX-9982736</TableCell>
+                        <TableCell className="text-xs">operator_zero@gmail.com</TableCell>
+                        <TableCell className="text-xs font-bold">$129.00</TableCell>
+                        <TableCell><Badge variant="outline" className="text-orange-500 border-orange-500/20">Awaiting Signal</Badge></TableCell>
+                        <TableCell className="text-right">
+                          <Button size="sm" className="h-7 text-[10px]">Verify Shard</Button>
+                        </TableCell>
+                      </TableRow>
+                    </TableBody>
+                  </Table>
+                </CardContent>
+              </Card>
+            )}
+
+            {currentView === 'analytics' && (
+              <div className="space-y-8">
+                <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+                  <Card>
+                    <CardHeader><CardTitle className="text-sm">Harvesting Velocity</CardTitle></CardHeader>
+                    <CardContent className="h-48 flex items-end gap-2">
+                      {[40, 60, 30, 80, 50, 90, 70].map((h, i) => (
+                        <div key={i} className="flex-grow bg-primary/20 rounded-t-sm relative group" style={{ height: `${h}%` }}>
+                          <div className="absolute inset-0 bg-primary opacity-0 group-hover:opacity-100 transition-opacity" />
+                        </div>
+                      ))}
+                    </CardContent>
+                  </Card>
+                  <Card>
+                    <CardHeader><CardTitle className="text-sm">Sentiment Distribution</CardTitle></CardHeader>
+                    <CardContent className="space-y-4">
+                      <div className="space-y-1">
+                        <div className="flex justify-between text-[10px] uppercase"><span className="text-green-500">Positive</span><span>65%</span></div>
+                        <Progress value={65} className="h-1 bg-green-500/10 shadow-none [&>div]:bg-green-500" />
+                      </div>
+                      <div className="space-y-1">
+                        <div className="flex justify-between text-[10px] uppercase"><span className="text-muted-foreground">Neutral</span><span>20%</span></div>
+                        <Progress value={20} className="h-1" />
+                      </div>
+                      <div className="space-y-1">
+                        <div className="flex justify-between text-[10px] uppercase"><span className="text-red-500">Negative</span><span>15%</span></div>
+                        <Progress value={15} className="h-1 bg-red-500/10 shadow-none [&>div]:bg-red-500" />
+                      </div>
+                    </CardContent>
+                  </Card>
+                </div>
+              </div>
+            )}
+
+            {currentView === 'announce' && (
+              <Card className="max-w-2xl">
+                <CardHeader>
+                  <CardTitle>Broadcast Relay</CardTitle>
+                  <CardDescription>Transmit messages to all network nodes.</CardDescription>
+                </CardHeader>
+                <CardContent className="space-y-4">
+                  <div className="space-y-2">
+                    <Label>Message Protocol</Label>
+                    <Input placeholder="Protocol #99: Urgent System Sync" />
+                  </div>
+                  <div className="space-y-2">
+                    <Label>Transmission Payload</Label>
+                    <textarea 
+                      className="w-full h-32 rounded-md border border-input bg-background/50 px-3 py-2 text-sm focus-visible:ring-1 focus-visible:ring-primary"
+                      placeholder="Enter broadcast content..."
+                    />
+                  </div>
+                  <Button className="w-full gap-2 bg-accent hover:bg-accent/90"><Megaphone className="w-4 h-4" /> Execute Broadcast</Button>
+                </CardContent>
+              </Card>
+            )}
+
+            {currentView === 'settings' && (
               <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
-                <Card className="bg-primary/5">
-                  <CardHeader className="p-4">
-                    <CardTitle className="text-sm">Network Operators</CardTitle>
-                  </CardHeader>
-                  <CardContent className="p-4 pt-0">
-                    <p className="text-2xl font-bold">{allUsers.length}</p>
+                <Card>
+                  <CardHeader><CardTitle className="text-sm">General Protocol</CardTitle></CardHeader>
+                  <CardContent className="space-y-4">
+                    <div className="flex items-center justify-between">
+                      <Label className="text-xs">Auto-Harvesting</Label>
+                      <Badge variant="outline" className="text-green-500">Active</Badge>
+                    </div>
+                    <div className="flex items-center justify-between">
+                      <Label className="text-xs">Public Crawl</Label>
+                      <Badge variant="outline">Manual</Badge>
+                    </div>
                   </CardContent>
                 </Card>
-                <Card className="bg-accent/5">
-                  <CardHeader className="p-4">
-                    <CardTitle className="text-sm">Vault Integrity</CardTitle>
-                  </CardHeader>
-                  <CardContent className="p-4 pt-0">
-                    <p className="text-2xl font-bold text-green-500">Secure</p>
+                <Card>
+                  <CardHeader><CardTitle className="text-sm">Security Matrix</CardTitle></CardHeader>
+                  <CardContent className="space-y-4">
+                    <div className="flex items-center justify-between">
+                      <Label className="text-xs">2FA Requirements</Label>
+                      <Badge variant="outline" className="text-primary">Enforced</Badge>
+                    </div>
                   </CardContent>
                 </Card>
-                <Card className="bg-orange-500/5">
-                  <CardHeader className="p-4">
-                    <CardTitle className="text-sm">System Latency</CardTitle>
-                  </CardHeader>
-                  <CardContent className="p-4 pt-0">
-                    <p className="text-2xl font-bold text-orange-500">Minimal</p>
+                <Card className="border-destructive/20 bg-destructive/5">
+                  <CardHeader><CardTitle className="text-sm text-destructive">Nuclear Option</CardTitle></CardHeader>
+                  <CardContent>
+                    <Button variant="destructive" size="sm" className="w-full text-[10px] uppercase">Wipe Shard Cache</Button>
                   </CardContent>
                 </Card>
               </div>
-            </div>
-          )}
+            )}
+          </div>
         </ScrollArea>
       </main>
     </div>
