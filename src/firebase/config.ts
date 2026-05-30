@@ -1,7 +1,7 @@
 'use client';
 
 /**
- * @fileOverview EchoVault Firebase Configuration.
+ * @fileOverview EchoVault Configuration.
  */
 
 export const firebaseConfig = {

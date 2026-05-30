@@ -10,10 +10,35 @@ import { discoverContent } from "@/ai/flows/discover-content";
 import { extractContent } from "@/ai/flows/extract-content";
 import { useToast } from "@/hooks/use-toast";
 import { ScrollArea } from "@/components/ui/scroll-area";
-import { Database, Sparkles, Loader2, LogIn, LogOut, Mail, UserPlus, Info, ShieldCheck, Users, LayoutDashboard, Eye, EyeOff, ChevronLeft, Lock } from "lucide-react";
+import { 
+  Database, 
+  Sparkles, 
+  Loader2, 
+  LogIn, 
+  LogOut, 
+  Mail, 
+  UserPlus, 
+  Info, 
+  ShieldCheck, 
+  Users, 
+  LayoutDashboard, 
+  Eye, 
+  EyeOff, 
+  ChevronLeft, 
+  Lock,
+  RefreshCw
+} from "lucide-react";
 import { useFirestore, useCollection, useDoc, useMemoFirebase, useUser, useAuth } from "@/firebase";
 import { collection, doc, setDoc, updateDoc, query, orderBy, limit, serverTimestamp } from "firebase/firestore";
-import { GoogleAuthProvider, signInWithPopup, signOut, createUserWithEmailAndPassword, signInWithEmailAndPassword, updateProfile, sendPasswordResetEmail } from "firebase/auth";
+import { 
+  GoogleAuthProvider, 
+  signInWithPopup, 
+  signOut, 
+  createUserWithEmailAndPassword, 
+  signInWithEmailAndPassword, 
+  updateProfile, 
+  sendPasswordResetEmail 
+} from "firebase/auth";
 import { errorEmitter } from "@/firebase/error-emitter";
 import { FirestorePermissionError } from "@/firebase/errors";
 import { cn } from "@/lib/utils";
@@ -90,11 +115,12 @@ export default function EchoVaultDashboard() {
     const provider = new GoogleAuthProvider();
     try {
       await signInWithPopup(auth, provider);
+      toast({ title: "EchoVault Access Granted", description: "Identity verified via Google." });
     } catch (error: any) {
       toast({ 
         variant: "destructive", 
-        title: "EchoVault Auth Error", 
-        description: error.message || "Could not authenticate with Google." 
+        title: "EchoVault Security Alert", 
+        description: error.message || "Failed to authenticate with provider." 
       });
     }
   };
@@ -104,7 +130,7 @@ export default function EchoVaultDashboard() {
     if (!auth || !email || !password || !displayName) return;
     
     if (password !== confirmPassword) {
-      toast({ variant: "destructive", title: "Validation Error", description: "Passwords do not match." });
+      toast({ variant: "destructive", title: "Policy Violation", description: "Passwords do not match." });
       return;
     }
 
@@ -112,9 +138,9 @@ export default function EchoVaultDashboard() {
     try {
       const userCredential = await createUserWithEmailAndPassword(auth, email, password);
       await updateProfile(userCredential.user, { displayName });
-      toast({ title: "Account Created", description: "Welcome to EchoVault." });
+      toast({ title: "Operator Registered", description: "Identity established in EchoVault." });
     } catch (error: any) {
-      toast({ variant: "destructive", title: "Signup Failed", description: error.message });
+      toast({ variant: "destructive", title: "Registration Failed", description: error.message });
     } finally {
       setIsEmailLoading(false);
     }
@@ -126,8 +152,9 @@ export default function EchoVaultDashboard() {
     setIsEmailLoading(true);
     try {
       await signInWithEmailAndPassword(auth, email, password);
+      toast({ title: "Vault Access Restored", description: "Operator credentials accepted." });
     } catch (error: any) {
-      toast({ variant: "destructive", title: "Login Failed", description: "Invalid credentials." });
+      toast({ variant: "destructive", title: "Access Denied", description: "Invalid operator credentials." });
     } finally {
       setIsEmailLoading(false);
     }
@@ -139,10 +166,10 @@ export default function EchoVaultDashboard() {
     setIsEmailLoading(true);
     try {
       await sendPasswordResetEmail(auth, email);
-      toast({ title: "Recovery Email Sent", description: "Check your inbox for a reset link." });
+      toast({ title: "Recovery Protocol Initiated", description: "Check your terminal for the reset link." });
       setAuthMode("login");
     } catch (error: any) {
-      toast({ variant: "destructive", title: "Reset Failed", description: "Could not send reset email." });
+      toast({ variant: "destructive", title: "Protocol Failed", description: "Could not initiate recovery." });
     } finally {
       setIsEmailLoading(false);
     }
@@ -152,6 +179,7 @@ export default function EchoVaultDashboard() {
     if (!auth) return;
     await signOut(auth);
     setCurrentView("dashboard");
+    toast({ title: "Vault Locked", description: "Operator session terminated." });
   };
 
   const handleDiscover = async (searchQuery: string) => {
@@ -183,9 +211,9 @@ export default function EchoVaultDashboard() {
           }));
         });
       }
-      toast({ title: "Harvesting Complete", description: "New assets identified." });
+      toast({ title: "Harvesting Complete", description: "New digital assets identified." });
     } catch (error) {
-      toast({ variant: "destructive", title: "Discovery Error", description: "Could not crawl resources." });
+      toast({ variant: "destructive", title: "Crawl Interrupted", description: "Could not access global sources." });
     } finally {
       setIsSearching(false);
     }
@@ -216,10 +244,10 @@ export default function EchoVaultDashboard() {
         archiveStatus: 'archived',
         updatedAt: serverTimestamp()
       });
-      toast({ title: "Secured", description: "Asset locked in EchoVault." });
+      toast({ title: "Asset Secured", description: "Content locked in secure vault." });
     } catch (error) {
       updateDoc(itemRef, { archiveStatus: 'failed' });
-      toast({ variant: "destructive", title: "Processing Error", description: "Archival failed." });
+      toast({ variant: "destructive", title: "Securing Failed", description: "Archival process interrupted." });
     } finally {
       setProcessingId(null);
     }
@@ -236,26 +264,26 @@ export default function EchoVaultDashboard() {
               <Database className="w-10 h-10" />
             </div>
             <h1 className="text-4xl font-headline font-bold tracking-tighter">EchoVault</h1>
-            <p className="text-muted-foreground font-body">Identify and secure digital public assets.</p>
+            <p className="text-muted-foreground font-body">Operator Access Required.</p>
           </div>
 
           {authMode !== "forgot" ? (
             <Tabs defaultValue={authMode} onValueChange={(v) => setAuthMode(v as any)} className="w-full">
               <TabsList className="grid w-full grid-cols-2 mb-6">
                 <TabsTrigger value="login">Login</TabsTrigger>
-                <TabsTrigger value="signup">Sign Up</TabsTrigger>
+                <TabsTrigger value="signup">Register</TabsTrigger>
               </TabsList>
               
               <TabsContent value="login">
                 <form onSubmit={handleEmailLogin} className="space-y-4 text-left">
                   <div className="space-y-2">
-                    <Label htmlFor="email">Email</Label>
-                    <Input id="email" type="email" placeholder="name@example.com" value={email} onChange={(e) => setEmail(e.target.value)} required />
+                    <Label htmlFor="email">Operator Email</Label>
+                    <Input id="email" type="email" placeholder="operator@echovault.net" value={email} onChange={(e) => setEmail(e.target.value)} required />
                   </div>
                   <div className="space-y-2">
                     <div className="flex items-center justify-between">
-                      <Label htmlFor="password">Password</Label>
-                      <button type="button" onClick={() => setAuthMode("forgot")} className="text-xs text-primary hover:underline">Forgot password?</button>
+                      <Label htmlFor="password">Access Code</Label>
+                      <button type="button" onClick={() => setAuthMode("forgot")} className="text-xs text-primary hover:underline">Lost Code?</button>
                     </div>
                     <div className="relative">
                       <Input id="password" type={showPassword ? "text" : "password"} placeholder="••••••••" value={password} onChange={(e) => setPassword(e.target.value)} required />
@@ -274,26 +302,26 @@ export default function EchoVaultDashboard() {
               <TabsContent value="signup">
                 <form onSubmit={handleEmailSignup} className="space-y-4 text-left">
                   <div className="space-y-2">
-                    <Label htmlFor="name">Full Name</Label>
+                    <Label htmlFor="name">Operator Full Name</Label>
                     <Input id="name" placeholder="John Doe" value={displayName} onChange={(e) => setDisplayName(e.target.value)} required />
                   </div>
                   <div className="space-y-2">
-                    <Label htmlFor="signup-email">Email</Label>
-                    <Input id="signup-email" type="email" placeholder="name@example.com" value={email} onChange={(e) => setEmail(e.target.value)} required />
+                    <Label htmlFor="signup-email">Operator Email</Label>
+                    <Input id="signup-email" type="email" placeholder="operator@echovault.net" value={email} onChange={(e) => setEmail(e.target.value)} required />
                   </div>
                   <div className="space-y-2">
-                    <Label htmlFor="signup-password">Password</Label>
+                    <Label htmlFor="signup-password">Access Code</Label>
                     <div className="relative">
-                      <Input id="signup-password" type={showPassword ? "text" : "password"} placeholder="Min. 6 characters" value={password} onChange={(e) => setPassword(e.target.value)} required minLength={6} />
+                      <Input id="signup-password" type={showPassword ? "text" : "password"} placeholder="Min. 8 characters" value={password} onChange={(e) => setPassword(e.target.value)} required minLength={8} />
                       <button type="button" onClick={() => setShowPassword(!showPassword)} className="absolute right-3 top-1/2 -translate-y-1/2 text-muted-foreground hover:text-primary">
                         {showPassword ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
                       </button>
                     </div>
                   </div>
                   <div className="space-y-2">
-                    <Label htmlFor="confirm-password">Confirm Password</Label>
+                    <Label htmlFor="confirm-password">Confirm Access Code</Label>
                     <div className="relative">
-                      <Input id="confirm-password" type={showConfirmPassword ? "text" : "password"} placeholder="Repeat password" value={confirmPassword} onChange={(e) => setConfirmPassword(e.target.value)} required minLength={6} />
+                      <Input id="confirm-password" type={showConfirmPassword ? "text" : "password"} placeholder="Repeat code" value={confirmPassword} onChange={(e) => setConfirmPassword(e.target.value)} required minLength={8} />
                       <button type="button" onClick={() => setShowConfirmPassword(!showConfirmPassword)} className="absolute right-3 top-1/2 -translate-y-1/2 text-muted-foreground hover:text-primary">
                         {showConfirmPassword ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
                       </button>
@@ -310,19 +338,19 @@ export default function EchoVaultDashboard() {
             <div className="w-full space-y-6">
               <div className="text-left space-y-2">
                 <Button variant="ghost" size="sm" onClick={() => setAuthMode("login")} className="pl-0 gap-1 text-muted-foreground">
-                  <ChevronLeft className="w-4 h-4" /> Back to Login
+                  <ChevronLeft className="w-4 h-4" /> Back
                 </Button>
-                <h2 className="text-xl font-bold">Reset Access</h2>
-                <p className="text-sm text-muted-foreground">We will send a recovery link to your email.</p>
+                <h2 className="text-xl font-bold">Access Recovery</h2>
+                <p className="text-sm text-muted-foreground">Protocol to reset your operator access code.</p>
               </div>
               <form onSubmit={handleResetPassword} className="space-y-4 text-left">
                 <div className="space-y-2">
-                  <Label htmlFor="reset-email">Email Address</Label>
-                  <Input id="reset-email" type="email" placeholder="name@example.com" value={email} onChange={(e) => setEmail(e.target.value)} required />
+                  <Label htmlFor="reset-email">Registered Email</Label>
+                  <Input id="reset-email" type="email" placeholder="operator@echovault.net" value={email} onChange={(e) => setEmail(e.target.value)} required />
                 </div>
                 <Button type="submit" className="w-full gap-2" disabled={isEmailLoading}>
-                  {isEmailLoading ? <Loader2 className="w-4 h-4 animate-spin" /> : <Mail className="w-4 h-4" />}
-                  Send Link
+                  {isEmailLoading ? <Loader2 className="w-4 h-4 animate-spin" /> : <RefreshCw className="w-4 h-4" />}
+                  Send Recovery Link
                 </Button>
               </form>
             </div>
@@ -330,7 +358,7 @@ export default function EchoVaultDashboard() {
 
           <div className="relative">
             <div className="absolute inset-0 flex items-center"><span className="w-full border-t" /></div>
-            <div className="relative flex justify-center text-xs uppercase"><span className="bg-background px-2 text-muted-foreground">Or</span></div>
+            <div className="relative flex justify-center text-xs uppercase"><span className="bg-background px-2 text-muted-foreground">Verified Auth</span></div>
           </div>
           <Button onClick={handleGoogleLogin} variant="outline" className="w-full gap-3 bg-white text-black hover:bg-white/90">
              <svg className="w-5 h-5" viewBox="0 0 24 24">
@@ -339,7 +367,7 @@ export default function EchoVaultDashboard() {
               <path d="M5.84 14.09c-.22-.66-.35-1.36-.35-2.09s.13-1.43.35-2.09V7.07H2.18C1.43 8.55 1 10.22 1 12s.43 3.45 1.18 4.93l2.85-2.22.81-.62z" fill="#FBBC05" />
               <path d="M12 5.38c1.62 0 3.06.56 4.21 1.64l3.15-3.15C17.45 2.09 14.97 1 12 1 7.7 1 3.99 3.47 2.18 7.07l3.66 2.84c.87-2.6 3.3-4.53 6.16-4.53z" fill="#EA4335" />
             </svg>
-            Continue with Google
+            Operator Identity via Google
           </Button>
         </div>
       </div>
@@ -367,7 +395,7 @@ export default function EchoVaultDashboard() {
             onClick={() => setCurrentView("dashboard")}
           >
             <LayoutDashboard className="w-4 h-4" />
-            Operator Console
+            Harvesting Console
           </Button>
           {userProfile?.role === 'Admin' && (
             <Button 
@@ -376,7 +404,7 @@ export default function EchoVaultDashboard() {
               onClick={() => setCurrentView("admin")}
             >
               <Users className="w-4 h-4" />
-              Admin Panel
+              Network Admin
             </Button>
           )}
         </div>
@@ -401,12 +429,12 @@ export default function EchoVaultDashboard() {
       <main className="flex-grow flex flex-col h-full relative">
         <header className="h-16 border-b flex items-center justify-between px-8 bg-background/50 backdrop-blur-md sticky top-0 z-10">
           <h2 className="font-headline font-semibold text-lg">
-            {currentView === 'dashboard' ? 'Digital Harvesting Console' : 'Network Administration'}
+            {currentView === 'dashboard' ? 'Digital Harvesting Cycle' : 'Operator Management System'}
           </h2>
           <div className="flex items-center gap-4">
              <div className="flex items-center gap-2 text-xs text-muted-foreground bg-muted/50 px-3 py-1.5 rounded-full border border-primary/20">
                 <Loader2 className={cn("w-3 h-3 text-primary", isSearching || processingId ? "animate-spin" : "")} />
-                System: {isSearching ? "Harvesting..." : processingId ? "Processing..." : "Ready"}
+                Vault Status: {isSearching ? "Crawling..." : processingId ? "Securing Asset..." : "Online"}
             </div>
           </div>
         </header>
@@ -418,18 +446,18 @@ export default function EchoVaultDashboard() {
                 <CardHeader>
                   <div className="flex items-center gap-2">
                     <Info className="w-5 h-5 text-primary" />
-                    <CardTitle className="text-lg font-headline">Operator Manual</CardTitle>
+                    <CardTitle className="text-lg font-headline">Vault Operations Manual</CardTitle>
                   </div>
                 </CardHeader>
                 <CardContent>
                   <Accordion type="single" collapsible>
                     <AccordionItem value="1">
-                      <AccordionTrigger className="text-sm">1. Identify Target Content</AccordionTrigger>
-                      <AccordionContent className="text-xs text-muted-foreground">Enter keywords to discover public web assets across global sources.</AccordionContent>
+                      <AccordionTrigger className="text-sm">1. Asset Identification</AccordionTrigger>
+                      <AccordionContent className="text-xs text-muted-foreground">Input keywords to search the public web for data shards ready for archival.</AccordionContent>
                     </AccordionItem>
                     <AccordionItem value="2">
-                      <AccordionTrigger className="text-sm">2. AI-Driven Archival</AccordionTrigger>
-                      <AccordionContent className="text-xs text-muted-foreground">Select 'Archive' to trigger extraction, summarization, and sentiment tagging.</AccordionContent>
+                      <AccordionTrigger className="text-sm">2. AI Archival Protocol</AccordionTrigger>
+                      <AccordionContent className="text-xs text-muted-foreground">EchoVault agents will automatically extract, summarize, and categorize shards.</AccordionContent>
                     </AccordionItem>
                   </Accordion>
                 </CardContent>
@@ -441,8 +469,8 @@ export default function EchoVaultDashboard() {
 
               <section className="space-y-6">
                 <div>
-                  <h3 className="text-xl font-headline font-bold">Discovery Feed</h3>
-                  <p className="text-sm text-muted-foreground">Unsecured assets identified for harvesting.</p>
+                  <h3 className="text-xl font-headline font-bold">Discovery Stream</h3>
+                  <p className="text-sm text-muted-foreground">Unsecured shards identified for potential harvesting.</p>
                 </div>
                 {items.length > 0 ? (
                   <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
@@ -453,7 +481,7 @@ export default function EchoVaultDashboard() {
                 ) : (
                   <div className="py-24 border border-dashed border-primary/20 rounded-3xl bg-primary/5 text-center">
                     <Sparkles className="w-12 h-12 text-primary/20 mx-auto mb-4" />
-                    <p className="text-muted-foreground font-headline">No assets identified yet. Run a discovery cycle.</p>
+                    <p className="text-muted-foreground font-headline">No shards detected. Start a harvesting cycle.</p>
                   </div>
                 )}
               </section>
@@ -463,15 +491,15 @@ export default function EchoVaultDashboard() {
               <Card>
                 <CardHeader>
                   <CardTitle>Operator Network</CardTitle>
-                  <CardDescription>All active operators connected to EchoVault.</CardDescription>
+                  <CardDescription>Authorized personnel connected to EchoVault.</CardDescription>
                 </CardHeader>
                 <CardContent>
                   <Table>
                     <TableHeader>
                       <TableRow>
                         <TableHead>Operator</TableHead>
-                        <TableHead>Email</TableHead>
-                        <TableHead>Role</TableHead>
+                        <TableHead>Channel</TableHead>
+                        <TableHead>Clearance</TableHead>
                         <TableHead>Status</TableHead>
                       </TableRow>
                     </TableHeader>
@@ -484,7 +512,7 @@ export default function EchoVaultDashboard() {
                                 <AvatarImage src={u.photoURL} />
                                 <AvatarFallback>{u.displayName?.[0]}</AvatarFallback>
                               </Avatar>
-                              {u.displayName || "Unknown"}
+                              {u.displayName || "Unknown Identity"}
                             </div>
                           </TableCell>
                           <TableCell className="text-xs text-muted-foreground">{u.email}</TableCell>
@@ -496,7 +524,7 @@ export default function EchoVaultDashboard() {
                           <TableCell>
                             <div className="flex items-center gap-2 text-xs text-green-500">
                               <ShieldCheck className="w-3 h-3" />
-                              Active
+                              Authorized
                             </div>
                           </TableCell>
                         </TableRow>
@@ -509,7 +537,7 @@ export default function EchoVaultDashboard() {
               <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
                 <Card className="bg-primary/5">
                   <CardHeader className="p-4">
-                    <CardTitle className="text-sm">Total Operators</CardTitle>
+                    <CardTitle className="text-sm">Network Operators</CardTitle>
                   </CardHeader>
                   <CardContent className="p-4 pt-0">
                     <p className="text-2xl font-bold">{allUsers.length}</p>
@@ -517,18 +545,18 @@ export default function EchoVaultDashboard() {
                 </Card>
                 <Card className="bg-accent/5">
                   <CardHeader className="p-4">
-                    <CardTitle className="text-sm">Vault Status</CardTitle>
+                    <CardTitle className="text-sm">Vault Integrity</CardTitle>
                   </CardHeader>
                   <CardContent className="p-4 pt-0">
-                    <p className="text-2xl font-bold text-green-500">Optimal</p>
+                    <p className="text-2xl font-bold text-green-500">Secure</p>
                   </CardContent>
                 </Card>
                 <Card className="bg-orange-500/5">
                   <CardHeader className="p-4">
-                    <CardTitle className="text-sm">Pending Audits</CardTitle>
+                    <CardTitle className="text-sm">System Latency</CardTitle>
                   </CardHeader>
                   <CardContent className="p-4 pt-0">
-                    <p className="text-2xl font-bold text-orange-500">0</p>
+                    <p className="text-2xl font-bold text-orange-500">Minimal</p>
                   </CardContent>
                 </Card>
               </div>
