@@ -11,14 +11,14 @@ import { discoverContent } from "@/ai/flows/discover-content";
 import { extractContent } from "@/ai/flows/extract-content";
 import { useToast } from "@/hooks/use-toast";
 import { ScrollArea } from "@/components/ui/scroll-area";
-import { Database, Sparkles, Loader2, HardDrive, CheckCircle2, LogIn, LogOut, Mail, Lock, UserPlus, Info, ArrowRight, ShieldCheck, Users, LayoutDashboard, Search, Eye, EyeOff, ChevronLeft } from "lucide-react";
+import { Database, Sparkles, Loader2, LogIn, LogOut, Mail, UserPlus, Info, ShieldCheck, Users, LayoutDashboard, Eye, EyeOff, ChevronLeft } from "lucide-react";
 import { useFirestore, useCollection, useDoc, useMemoFirebase, useUser, useAuth } from "@/firebase";
 import { collection, doc, setDoc, updateDoc, query, orderBy, limit, serverTimestamp } from "firebase/firestore";
 import { GoogleAuthProvider, signInWithPopup, signOut, createUserWithEmailAndPassword, signInWithEmailAndPassword, updateProfile, sendPasswordResetEmail } from "firebase/auth";
 import { errorEmitter } from "@/firebase/error-emitter";
 import { FirestorePermissionError } from "@/firebase/errors";
 import { cn } from "@/lib/utils";
-import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
+import { Card, CardContent, CardHeader, CardTitle, CardDescription, CardFooter } from "@/components/ui/card";
 import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from "@/components/ui/accordion";
 import { Button } from "@/components/ui/button";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
@@ -80,7 +80,7 @@ export default function EchoVaultDashboard() {
         displayName: user.displayName || user.email?.split('@')[0],
         email: user.email,
         photoURL: user.photoURL || "",
-        role: "Archivist", // Default role
+        role: "Archivist",
         driveConnected: false,
         createdAt: new Date().toISOString()
       }, { merge: true });
@@ -96,7 +96,7 @@ export default function EchoVaultDashboard() {
       toast({ 
         variant: "destructive", 
         title: "EchoVault Login Error", 
-        description: "Could not authenticate with Google. Please try again." 
+        description: error.message || "Could not authenticate with Google." 
       });
     }
   };
@@ -116,10 +116,11 @@ export default function EchoVaultDashboard() {
       await updateProfile(userCredential.user, { displayName });
       toast({ title: "Welcome to EchoVault", description: "Your digital vault is ready." });
     } catch (error: any) {
-      let message = "An error occurred during signup.";
+      let message = error.message || "An error occurred during signup.";
       if (error.code === 'auth/email-already-in-use') message = "This email is already registered.";
       if (error.code === 'auth/invalid-email') message = "Please provide a valid email address.";
       if (error.code === 'auth/weak-password') message = "Password should be at least 6 characters.";
+      if (error.code === 'auth/invalid-api-key') message = "System configuration error. Please contact admin.";
       
       toast({ variant: "destructive", title: "EchoVault Signup Failed", description: message });
     } finally {
@@ -137,7 +138,7 @@ export default function EchoVaultDashboard() {
       toast({ 
         variant: "destructive", 
         title: "EchoVault Login Failed", 
-        description: "Invalid email or password. Please try again." 
+        description: error.message || "Invalid email or password." 
       });
     } finally {
       setIsEmailLoading(false);
@@ -507,7 +508,7 @@ export default function EchoVaultDashboard() {
                           </TableCell>
                           <TableCell>
                             <div className="flex items-center gap-2 text-xs text-green-500">
-                              <CheckCircle2 className="w-3 h-3" />
+                              <ShieldCheck className="w-3 h-3" />
                               Synced
                             </div>
                           </TableCell>
@@ -551,4 +552,3 @@ export default function EchoVaultDashboard() {
     </div>
   );
 }
-
