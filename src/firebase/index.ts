@@ -1,3 +1,4 @@
+
 'use client';
 
 import { initializeApp, getApps, getApp, FirebaseApp } from 'firebase/app';
@@ -10,8 +11,11 @@ export function initializeFirebase(): {
   firestore: Firestore;
   auth: Auth;
 } {
-  const firebaseApp =
-    getApps().length === 0 ? initializeApp(firebaseConfig) : getApp();
+  // Ensure we don't initialize multiple times
+  const firebaseApp = getApps().length === 0 
+    ? initializeApp(firebaseConfig) 
+    : getApp();
+    
   const firestore = getFirestore(firebaseApp);
   const auth = getAuth(firebaseApp);
 

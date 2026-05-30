@@ -1,12 +1,7 @@
-
 'use client';
 
 /**
  * @fileOverview EchoVault Firebase Configuration.
- * 
- * This file exports the configuration object for initializing the Firebase app.
- * It uses environment variables provided by the Firebase Studio environment.
- * We ensure keys are correctly accessed from process.env.
  */
 
 export const firebaseConfig = {
