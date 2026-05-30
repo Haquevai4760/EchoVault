@@ -1,14 +1,13 @@
+
 rules_version = '2';
 service cloud.firestore {
   match /databases/{database}/documents {
-    // Allow public read/write for MVP development. 
-    // In production, these would be restricted by user auth.
-    // Triggering rule update deployment based on user request.
-    match /archiveItems/{itemId} {
-      allow read, write: if true;
-    }
-    match /reports/{reportId} {
-      allow read, write: if true;
+    match /users/{userId} {
+      allow read, write: if request.auth != null && request.auth.uid == userId;
+      
+      match /archiveItems/{itemId} {
+        allow read, write: if request.auth != null && request.auth.uid == userId;
+      }
     }
   }
 }

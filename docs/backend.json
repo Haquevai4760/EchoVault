@@ -1,6 +1,19 @@
 
 {
   "entities": {
+    "UserProfile": {
+      "title": "User Profile",
+      "description": "User account information and integration settings.",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string" },
+        "displayName": { "type": "string" },
+        "email": { "type": "string" },
+        "photoURL": { "type": "string" },
+        "driveConnected": { "type": "boolean" },
+        "driveFolderId": { "type": "string" }
+      }
+    },
     "ArchiveItem": {
       "title": "Archive Item",
       "description": "A piece of public data harvested and archived.",
@@ -18,33 +31,23 @@
         "sentiment": { "type": "string", "enum": ["positive", "negative", "neutral", "mixed"] },
         "categories": { "type": "array", "items": { "type": "string" } },
         "archiveStatus": { "type": "string", "enum": ["pending", "archived", "failed", "duplicate", "restricted"] },
-        "permissionGranted": { "type": "boolean" }
+        "permissionGranted": { "type": "boolean" },
+        "syncedToDrive": { "type": "boolean" }
       },
       "required": ["title", "source", "url", "contentType", "archiveStatus"]
-    },
-    "ArchiveReport": {
-      "title": "Archive Report",
-      "description": "Global operational statistics for the vault.",
-      "type": "object",
-      "properties": {
-        "totalItems": { "type": "number" },
-        "newItems": { "type": "number" },
-        "duplicates": { "type": "number" },
-        "failedItems": { "type": "number" }
-      }
     }
   },
   "auth": {
     "providers": ["google.com"]
   },
   "firestore": {
-    "/archiveItems/{itemId}": {
-      "schema": "ArchiveItem",
-      "description": "Collection of archived digital assets."
+    "/users/{userId}": {
+      "schema": "UserProfile",
+      "description": "User profile data."
     },
-    "/reports/summary": {
-      "schema": "ArchiveReport",
-      "description": "Summary statistics for the archival dashboard."
+    "/users/{userId}/archiveItems/{itemId}": {
+      "schema": "ArchiveItem",
+      "description": "Collection of archived digital assets per user."
     }
   }
 }
