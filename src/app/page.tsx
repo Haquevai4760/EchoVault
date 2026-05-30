@@ -1,3 +1,4 @@
+
 "use client";
 
 import { useState, useEffect } from "react";
@@ -50,9 +51,11 @@ export default function EchoVaultDashboard() {
   const [showConfirmPassword, setShowConfirmPassword] = useState(false);
 
   // User Profile
-  const { data: userProfile } = useDoc<any>(
-    db && user ? doc(db, "users", user.uid) : null
-  );
+  const userProfileRef = useMemoFirebase(() => {
+    if (!db || !user) return null;
+    return doc(db, "users", user.uid);
+  }, [db, user]);
+  const { data: userProfile } = useDoc<any>(userProfileRef);
 
   // Admin Data: List all users
   const allUsersQuery = useMemoFirebase(() => {
@@ -117,8 +120,7 @@ export default function EchoVaultDashboard() {
       if (error.code === 'auth/email-already-in-use') message = "This email is already registered.";
       if (error.code === 'auth/invalid-email') message = "Please provide a valid email address.";
       if (error.code === 'auth/weak-password') message = "Password should be at least 6 characters.";
-      if (error.code === 'auth/api-key-not-valid') message = "System configuration error. Please contact the administrator.";
-
+      
       toast({ variant: "destructive", title: "EchoVault Signup Failed", description: message });
     } finally {
       setIsEmailLoading(false);
@@ -540,7 +542,7 @@ export default function EchoVaultDashboard() {
                   <CardContent className="p-4 pt-0">
                     <p className="text-2xl font-bold text-orange-500">0 Pending</p>
                   </CardContent>
-                </div>
+                </Card>
               </div>
             </div>
           )}
@@ -549,3 +551,4 @@ export default function EchoVaultDashboard() {
     </div>
   );
 }
+
