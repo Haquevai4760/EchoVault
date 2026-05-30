@@ -99,6 +99,13 @@ export default function EchoVaultDashboard() {
   // Case-insensitive role check
   const isAdmin = userProfile?.role?.toLowerCase() === 'admin';
 
+  // Set default view for Admin
+  useEffect(() => {
+    if (isAdmin && currentView === 'dashboard') {
+      setCurrentView('overview');
+    }
+  }, [isAdmin, currentView]);
+
   // Admin Data
   const allUsersQuery = useMemoFirebase(() => {
     if (!db || !isAdmin) return null;
@@ -415,17 +422,19 @@ export default function EchoVaultDashboard() {
         
         <ScrollArea className="flex-grow px-4">
           <div className="space-y-6">
-            <div>
-              <p className="px-3 mb-2 text-[10px] font-bold text-muted-foreground uppercase tracking-widest">Main Operations</p>
-              <Button 
-                variant="ghost" 
-                className={cn("w-full justify-start gap-3 px-3 py-2 text-sm", currentView === 'dashboard' ? "bg-primary/10 text-primary" : "text-sidebar-foreground")}
-                onClick={() => setCurrentView("dashboard")}
-              >
-                <LayoutDashboard className="w-4 h-4" />
-                Harvesting Console
-              </Button>
-            </div>
+            {!isAdmin && (
+              <div>
+                <p className="px-3 mb-2 text-[10px] font-bold text-muted-foreground uppercase tracking-widest">Main Operations</p>
+                <Button 
+                  variant="ghost" 
+                  className={cn("w-full justify-start gap-3 px-3 py-2 text-sm", currentView === 'dashboard' ? "bg-primary/10 text-primary" : "text-sidebar-foreground")}
+                  onClick={() => setCurrentView("dashboard")}
+                >
+                  <LayoutDashboard className="w-4 h-4" />
+                  Harvesting Console
+                </Button>
+              </div>
+            )}
 
             {isAdmin && (
               <div>
@@ -533,7 +542,7 @@ export default function EchoVaultDashboard() {
 
         <ScrollArea className="flex-grow">
           <div className="max-w-6xl mx-auto p-8 pb-20 space-y-8">
-            {currentView === 'dashboard' && (
+            {currentView === 'dashboard' && !isAdmin && (
               <>
                 <Card className="bg-primary/5 border-primary/20">
                   <CardHeader>
