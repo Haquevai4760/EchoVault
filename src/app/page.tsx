@@ -7,10 +7,10 @@ import { ArchivalReport } from "@/components/archival-report";
 import { ArchiveItem, ArchiveReport } from "@/lib/types";
 import { summarizeArchivedContent } from "@/ai/flows/summarize-archived-content";
 import { suggestArchivalTags } from "@/ai/flows/suggest-archival-tags";
+import { discoverContent } from "@/ai/flows/discover-content";
 import { useToast } from "@/hooks/use-toast";
 import { ScrollArea } from "@/components/ui/scroll-area";
-import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
-import { ShieldCheck, History, Database, Sparkles, Loader2 } from "lucide-react";
+import { Database, Sparkles, History, Loader2 } from "lucide-react";
 import { Separator } from "@/components/ui/separator";
 import { useFirestore, useCollection, useDoc } from "@/firebase";
 import { collection, doc, setDoc, updateDoc, query, orderBy } from "firebase/firestore";
@@ -44,38 +44,47 @@ export default function EchoVaultDashboard() {
     if (!db) return;
     setIsSearching(true);
     
-    const newId = `harvest-${Date.now()}`;
-    const newItem: ArchiveItem = {
-      id: newId,
-      title: `Discovered content for "${searchQuery}"`,
-      source: "Public Web",
-      url: `https://example.com/search?q=${encodeURIComponent(searchQuery)}`,
-      contentType: "article",
-      publishedAt: new Date().toISOString().split('T')[0],
-      summary: "",
-      tags: ["pending-review"],
-      archiveStatus: "pending",
-      permissionGranted: true,
-    };
+    try {
+      const discoveryRes = await discoverContent({ query: searchQuery });
+      
+      discoveryRes.items.forEach((discovered) => {
+        const newId = `harvest-${Date.now()}-${Math.random().toString(36).substr(2, 9)}`;
+        const newItem: ArchiveItem = {
+          id: newId,
+          title: discovered.title,
+          source: discovered.source,
+          url: discovered.url,
+          contentType: discovered.contentType as any,
+          publishedAt: discovered.publishedAt,
+          summary: "",
+          tags: ["pending-review"],
+          archiveStatus: "pending",
+          permissionGranted: true,
+        };
 
-    const docRef = doc(db, "archiveItems", newId);
-    setDoc(docRef, newItem)
-      .catch(async (error) => {
-        const permissionError = new FirestorePermissionError({
-          path: docRef.path,
-          operation: 'create',
-          requestResourceData: newItem,
+        const docRef = doc(db, "archiveItems", newId);
+        setDoc(docRef, newItem).catch(async (error) => {
+          errorEmitter.emit('permission-error', new FirestorePermissionError({
+            path: docRef.path,
+            operation: 'create',
+            requestResourceData: newItem,
+          }));
         });
-        errorEmitter.emit('permission-error', permissionError);
       });
 
-    setTimeout(() => {
-      setIsSearching(false);
       toast({
         title: "Harvesting Complete",
-        description: `Identified potential archival item for '${searchQuery}'.`,
+        description: `Discovered ${discoveryRes.items.length} new potential items for '${searchQuery}'.`,
       });
-    }, 1500);
+    } catch (error) {
+      toast({
+        variant: "destructive",
+        title: "Harvesting Failed",
+        description: "Could not use AI to discover content. Please try again.",
+      });
+    } finally {
+      setIsSearching(false);
+    }
   };
 
   const handleArchive = async (id: string) => {
@@ -84,23 +93,19 @@ export default function EchoVaultDashboard() {
 
     const itemRef = doc(db, "archiveItems", id);
     
-    // Update UI state to processing
-    updateDoc(itemRef, { archiveStatus: 'pending' })
-      .catch(async (error) => {
-        const permissionError = new FirestorePermissionError({
-          path: itemRef.path,
-          operation: 'update',
-          requestResourceData: { archiveStatus: 'pending' },
-        });
-        errorEmitter.emit('permission-error', permissionError);
-      });
+    updateDoc(itemRef, { archiveStatus: 'pending' }).catch(async (error) => {
+      errorEmitter.emit('permission-error', new FirestorePermissionError({
+        path: itemRef.path,
+        operation: 'update',
+        requestResourceData: { archiveStatus: 'pending' },
+      }));
+    });
 
     try {
-      // AI Processing
       const summaryRes = await summarizeArchivedContent({
         title: item.title,
         contentType: item.contentType,
-        fullContent: `Content retrieved from ${item.url}. Metadata analysis for ${item.source}.`
+        fullContent: `Content retrieved from ${item.url}. Metadata analysis for ${item.source}. Detailed research data being processed.`
       });
 
       const tagsRes = await suggestArchivalTags({
@@ -109,7 +114,6 @@ export default function EchoVaultDashboard() {
         contentType: item.contentType
       });
 
-      // Update Firestore with AI results
       updateDoc(itemRef, { 
         summary: summaryRes.summary, 
         tags: tagsRes.tags,
@@ -117,15 +121,13 @@ export default function EchoVaultDashboard() {
         categories: tagsRes.categories,
         archiveStatus: 'archived'
       }).catch(async (error) => {
-        const permissionError = new FirestorePermissionError({
+        errorEmitter.emit('permission-error', new FirestorePermissionError({
           path: itemRef.path,
           operation: 'update',
           requestResourceData: { archiveStatus: 'archived' },
-        });
-        errorEmitter.emit('permission-error', permissionError);
+        }));
       });
 
-      // Update global report
       const reportRef = doc(db, "reports", "summary");
       setDoc(reportRef, {
         totalItems: (report?.totalItems || 0) + 1,
@@ -133,11 +135,10 @@ export default function EchoVaultDashboard() {
         duplicates: report?.duplicates || 0,
         failedItems: report?.failedItems || 0
       }, { merge: true }).catch(async (error) => {
-        const permissionError = new FirestorePermissionError({
+        errorEmitter.emit('permission-error', new FirestorePermissionError({
           path: reportRef.path,
           operation: 'write',
-        });
-        errorEmitter.emit('permission-error', permissionError);
+        }));
       });
 
       toast({
@@ -145,14 +146,12 @@ export default function EchoVaultDashboard() {
         description: `AI processed "${item.title}" successfully.`,
       });
     } catch (error) {
-      updateDoc(itemRef, { archiveStatus: 'failed' })
-        .catch(async (err) => {
-          const permissionError = new FirestorePermissionError({
-            path: itemRef.path,
-            operation: 'update',
-          });
-          errorEmitter.emit('permission-error', permissionError);
-        });
+      updateDoc(itemRef, { archiveStatus: 'failed' }).catch(async (err) => {
+        errorEmitter.emit('permission-error', new FirestorePermissionError({
+          path: itemRef.path,
+          operation: 'update',
+        }));
+      });
       toast({
         variant: "destructive",
         title: "Archiving Failed",
