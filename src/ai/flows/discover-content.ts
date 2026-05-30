@@ -12,10 +12,11 @@ import { z } from 'genkit';
 
 const DiscoveredItemSchema = z.object({
   title: z.string().describe('The title of the discovered content.'),
-  source: z.string().describe('The name of the source (e.g., YouTube, The Guardian, Twitter).'),
+  source: z.string().describe('The name of the source (e.g., Reuters, BBC, TechCrunch).'),
   url: z.string().describe('A realistic URL for the content.'),
   contentType: z.enum(['video', 'audio', 'image', 'document', 'post', 'article']),
   publishedAt: z.string().describe('Estimated publication date in YYYY-MM-DD format.'),
+  author: z.string().optional().describe('The author or creator of the content.'),
 });
 
 const DiscoverContentInputSchema = z.object({
@@ -36,11 +37,12 @@ const prompt = ai.definePrompt({
   name: 'discoverContentPrompt',
   input: { schema: DiscoverContentInputSchema },
   output: { schema: DiscoverContentOutputSchema },
-  prompt: `You are an intelligent digital scout. Your job is to identify interesting public data and content for a digital archive based on a user's interest.
+  prompt: `You are an intelligent digital scout for EchoVault. Your task is to find REALISTIC recent public data and news related to the user's query.
 
 User Query: "{{{query}}}"
 
-Generate 3-5 realistic (but simulated) items that might exist on the public web related to this query. For each item, provide a title, a source name, a plausible URL, a content type, and a publication date. Ensure the content types are varied if possible.`,
+Generate 4-6 items that represent real-world content (news articles, official reports, social media threads, etc.) that would likely be found on the web today. 
+Provide realistic titles, sources, and dates. Ensure the data reflects the current global or local context related to the query.`,
 });
 
 const discoverContentFlow = ai.defineFlow(
